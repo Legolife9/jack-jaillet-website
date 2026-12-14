@@ -6,16 +6,17 @@ Make a poll, send the link, and everyone drags across the times they're free. Th
 
 - **Works on phones.** Dragging on the grid paints times without scrolling the page; tap one cell at a time if you prefer. Swipe on the times or day names to scroll.
 - **Everyone sees their own time zone.** Slots are stored as moments in time, so a poll made in Chicago shows 7–9 PM to someone in New York, and overnight times are marked.
-- **Three answers, not two.** Available, if needed, or not.
-- **Best times.** The top three blocks, who's missing from each, and required people (starred by the organizer) ranked first.
+- **Three answers, not two.** Available, if needed, or not. "If needed" shows as stripes on the group grid, and both grids have a legend.
+- **Most available times.** The top blocks, ranked and labeled ("Most available", "Tied for most available", "2nd"…), who's missing from each, and required people (starred by the organizer) ranked first. Ties share a rank, and a tie for first is never cut off.
 - **Closes the loop.** The organizer picks the final time; everyone sees it and can add it to Google Calendar, Outlook or Apple Calendar (.ics). Weekly polls become a weekly repeating event.
 - **Organizer tools.** Edit the title, description, days and times after the fact (answers for times you keep stay put), duplicate a poll (optionally a week later), remove answers, delete the poll.
 - **Real edit protection.** Your answers are tied to your browser. To edit from another device, use your personal link, an optional password, or Google sign-in.
-- **Check against your calendar.** Import your Google Calendar (read-only free/busy access, read straight into the browser) or load an .ics export, and your busy times show as stripes on your own grid. Nothing about your calendar is uploaded to this site.
+- **Check against your calendar.** Import your Google Calendar (read-only free/busy access, read straight into the browser) or load an .ics export, and your busy times show as amber stripes on your own grid. Signed in, a one-click prompt sits above the grid, joining a poll can check your calendar straight away, and once you've imported, later polls in the same tab check it automatically while Google's access lasts (about an hour; after that Google needs a click to grant it again). Nothing about your calendar is uploaded to this site.
 - **Days with their own times.** Set one window for every day, then give any day its own start and end.
 - **Easy month picking.** Tap the month and year above the calendar to jump to any month.
 - **Optional poll password** so strangers with the link can't open the poll.
-- **Your polls.** The home page lists the polls this browser made or answered, with new-answer counts, or every poll in your account when signed in.
+- **Your polls.** The home page lists the polls this browser made or answered, with new-answer counts, or every poll in your account when signed in. Signing in links the polls this browser already knows to your account automatically.
+- **Sign-in is optional.** Without it, the organizer link manages a poll. Signed in, polls you make belong to your account, so you can edit them and pick the final time from any device without the link.
 
 ## Privacy
 

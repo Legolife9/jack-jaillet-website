@@ -129,6 +129,27 @@ test('best times favour required people, then the most free, counting if-needed 
   assert.notEqual(withReq[1].start, a);      // 9:00 drops below 11:00 because Cy is missing
 });
 
+test('best times that tie share a rank, and a tie for first is never cut off', () => {
+  const ev = { mode: 'dates', days: ['2026-11-24', '2026-11-25'], start: 540, end: 720, step: 60, tz: 'UTC', required: [] };
+  const k = C.slotKeys(ev); // 9, 10, 11 on each day
+  // Ana and Ben are both free at 9 and 11 on the first day and at 10 on the second: three separate blocks that tie
+  const people = [
+    { id: 'p1', name: 'Ana', avail: [k[0], k[2], k[4]], maybe: [] },
+    { id: 'p2', name: 'Ben', avail: [k[0], k[2], k[4]], maybe: [k[1]] }
+  ];
+  const best = C.bestTimes(ev, people, 2);
+  assert.equal(best.length, 3);                      // the limit of 2 stretches to show the whole tie
+  assert.deepEqual(best.map(b => b.rank), [1, 1, 1]);
+  assert.ok(best.every(b => b.tied));
+  const next = C.bestTimes(ev, [people[0]], 3);       // just Ana: still one rank for all three
+  assert.deepEqual(next.map(b => b.rank), [1, 1, 1]);
+  const mixed = C.bestTimes(ev, [people[0], { id: 'p3', name: 'Cy', avail: [k[0]], maybe: [] }], 3);
+  assert.equal(mixed[0].start, k[0]);                // two free beats one
+  assert.equal(mixed[0].rank, 1);
+  assert.equal(mixed[0].tied, false);
+  assert.deepEqual(mixed.slice(1).map(b => b.rank), [2, 2]);
+});
+
 test('back-to-back slots with the same people merge into one block', () => {
   const ev = { mode: 'dates', days: ['2026-11-24'], start: 540, end: 720, step: 30, tz: 'UTC' };
   const k = C.slotKeys(ev);

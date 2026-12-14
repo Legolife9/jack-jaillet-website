@@ -74,10 +74,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 1
 .appname:hover{background:var(--panel2)}
 .crumb{color:var(--muted)}
 .spacer{flex:1}
-@media (max-width:560px){
-  .sitebrand,.crumb{display:none}
-  #aboutbtn{display:none}
-}
+@media (max-width:560px){.sitebrand,.crumb{display:none}}
 .themebtn{position:relative;display:inline-flex;align-items:center;justify-content:space-between;width:58px;height:28px;padding:0 6px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel2);cursor:pointer;flex:none}
 .themebtn svg{position:relative;z-index:1;transition:color .25s,opacity .25s}
 .themebtn .knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--panel);border:1px solid var(--line);transform:translateX(30px);transition:transform .25s}
@@ -148,6 +145,8 @@ details.more{border-top:1px solid var(--line);padding-top:10px;margin:4px 0 18px
 .seg button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
 .timerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .timerow > select{flex:1 1 140px;width:auto}
+.pollform .timerow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.pollform .timerow > select{width:100%}
 .timerow > .field{flex:1 1 140px;margin-bottom:0}
 .daypick{margin-top:12px}
 
@@ -205,15 +204,18 @@ details.more{border-top:1px solid var(--line);padding-top:10px;margin:4px 0 18px
 
 /* ---------- home ---------- */
 .loading{padding-top:48px}
-.hero{padding:40px 0 28px;max-width:720px}
-.hero h1{font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.05;margin-bottom:14px}
+.hero{display:flex;align-items:center;gap:18px;padding:26px 0 22px}
+.herotext{min-width:0}
+.hero h1{font-size:clamp(2.1rem,5.4vw,3rem);line-height:1.05;margin-bottom:6px}
 .hero h1 em{font-style:italic;padding:0 .04em;background:linear-gradient(135deg,#6ea0ff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-theme="light"] .hero h1 em{background-image:linear-gradient(135deg,#2447c9,#6a3df0)}
-.herologo{display:block;width:72px;height:72px;border-radius:20px;margin-bottom:16px;box-shadow:0 10px 34px rgba(58,95,220,.45)}
-.lede{font-size:1.1rem;color:var(--muted);max-width:56ch;margin:0}
+.herologo{display:block;flex:none;width:64px;height:64px;border-radius:18px;box-shadow:0 10px 34px rgba(58,95,220,.45)}
+@media (max-width:520px){.hero{gap:14px;padding:18px 0 16px}.herologo{width:48px;height:48px;border-radius:14px}}
+.lede{font-size:1.05rem;color:var(--muted);max-width:60ch;margin:0}
 .homegrid{display:grid;gap:20px;align-items:start}
-@media (min-width:920px){.homegrid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
+@media (min-width:920px){.homegrid{grid-template-columns:minmax(0,1.5fr) minmax(300px,.75fr)}}
 .homeside{display:grid;gap:20px}
+.createcard{container:create / inline-size}
 .createcard .formactions{margin-top:4px}
 .createcard .formactions .btn.primary{min-width:200px}
 @media (max-width:520px){.createcard .formactions .btn.primary{width:100%}}
@@ -313,7 +315,9 @@ details.more{border-top:1px solid var(--line);padding-top:10px;margin:4px 0 18px
 .sw.n{background:var(--cell)}
 .sw.best{background:transparent;border:2px solid var(--best);border-radius:5px}
 .sw.mb{position:relative;background:var(--cell);overflow:hidden}
-.sw.mb::before{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent var(--mark) transparent transparent}
+.sw.mb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,var(--mark) 0 1.5px,transparent 1.5px 5px);opacity:.55}
+.sw.b{position:relative;background:var(--cell);overflow:hidden}
+.sw.b::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,var(--busy) 0 2px,transparent 2px 6px)}
 .hint{margin:0 0 10px}
 
 /* ---------- the grids ---------- */
@@ -346,7 +350,7 @@ details.more{border-top:1px solid var(--line);padding-top:10px;margin:4px 0 18px
 
 .group .c[data-k]{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer;
   background:color-mix(in oklab,var(--heat) calc(var(--r,0) * 100%),var(--cell))}
-.group .c.mb::before{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 6px 6px 0;border-color:transparent var(--mark) transparent transparent;opacity:.85}
+.group .c.mb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,var(--mark) 0 1.5px,transparent 1.5px 6px);opacity:.42;pointer-events:none}
 .blocks{position:absolute;inset:0;pointer-events:none;z-index:3}
 .block{position:absolute;border:2.5px solid var(--best);border-radius:0;box-shadow:0 0 0 3px var(--best-glow),0 6px 20px rgba(0,0,0,.28)}
 .block.on{border-color:var(--sel);box-shadow:0 0 0 3px color-mix(in oklab,var(--sel) 30%,transparent)}
@@ -376,11 +380,16 @@ details.more{border-top:1px solid var(--line);padding-top:10px;margin:4px 0 18px
 
 .best{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-direction:column;gap:6px}
 .best li{display:flex;align-items:center;gap:8px}
-.bt{flex:1;min-width:0;display:grid;grid-template-columns:1fr;grid-template-areas:"when" "who";gap:2px 12px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.bt{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"rank when" "rank who";gap:2px 12px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .bt:hover,.bt.on{border-color:var(--sel)}
 .bt.first{border-color:var(--line-strong);background:color-mix(in oklab,var(--heat) 10%,var(--panel2))}
 .bwhen{grid-area:when;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
 .tag.besttag{background:var(--best);border-color:var(--best);color:var(--bg);font-weight:600;font-size:11px}
+.tag.ranktag{font-size:11px}
+.brank{grid-area:rank;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-strong);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bt.first .brank{background:var(--best);border-color:var(--best);color:var(--bg)}
+.brank.tie{box-shadow:0 0 0 3px var(--best-glow)}
+.bestsum{margin:-2px 0 10px}
 .bwhen b{font-weight:600}
 .bwho{grid-area:who;font-size:13px;color:var(--muted)}
 
@@ -455,6 +464,20 @@ dialog.ready .dlgbody{padding-top:0}
 
 /* ---------- the shared site footer (filled in by /js/footer.js) ---------- */
 .site-footer{border-top:1px solid var(--line);padding:10px 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.appfoot{padding:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel)}
+.appfoot .wrap.af-top{display:grid;align-items:start;gap:24px 40px;padding-top:32px;padding-bottom:26px}
+@media (min-width:820px){.appfoot .wrap.af-top{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+.af-app{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.af-app img{width:36px;height:36px;border-radius:10px;box-shadow:0 4px 16px rgba(58,123,255,.35)}
+.af-brand p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:38ch}
+.af-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+.af-col h2{font-family:var(--ui);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.af-col ul{list-style:none;margin:0;padding:0}
+.af-col a,.af-col button{display:inline-block;padding:5px 0;border:0;background:none;color:var(--ink);font-size:14px;text-decoration:none;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.af-col a:hover,.af-col button:hover{color:var(--sel);text-decoration:underline;text-underline-offset:3px}
+.af-col a[aria-current]{color:var(--sel)}
+@media (pointer:coarse){.af-col a,.af-col button{padding:9px 0}}
+.appfoot .af-bottom{border-top:1px solid var(--line);padding-top:6px;padding-bottom:6px}
 .site-footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
 .site-footer .brand img{display:block;width:24px;height:24px;border-radius:50%}
 .footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;list-style:none;margin:0;padding:0;font-size:13px;line-height:1.4}
@@ -468,3 +491,85 @@ dialog.ready .dlgbody{padding-top:0}
 
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto !important}details > summary::before{transition:none}}
 @media print{header.top,.site-footer,.tabs,.toolbar,.orgbar,.sharebar,.sendbanner,.minefoot,.tzbar select{display:none}.panes[data-tab] #pane-group,.panes[data-tab] #pane-mine{display:block}}
+
+/* ---------- account, sign-in prompts ---------- */
+.acctbtn .ico{width:16px;height:16px}
+.acctbtn.in{padding-left:4px}
+.avatar{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700}
+@media (max-width:420px){.acctbtn.in .acctlabel{display:none}.acctbtn.in{padding-right:4px}}
+.cardhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:12px}
+.cardhead h2{font-size:1.45rem}
+.emptynote{margin:2px 0 0}
+.signpromo{display:flex;gap:14px;align-items:flex-start;margin-top:6px;padding:16px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(150deg,var(--accent-soft),var(--panel2) 80%)}
+.polllist:not([hidden]) + .signpromo,.polllist:not([hidden]) ~ #mypolls-empty .signpromo{margin-top:14px}
+.sp-ic{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sp-ic .ico{width:20px;height:20px;vertical-align:0}
+.sp-text b{display:block;font-size:15px;margin-bottom:2px}
+.sp-text .note{margin:0 0 10px}
+.createacct{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.createacct:empty{display:none}
+.createacct .ico{color:var(--ok);fill:currentColor}
+.orgnudge{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--line-strong);border-radius:12px}
+.orgsign{display:inline;margin-left:4px;color:var(--muted)}
+.orsign{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.orsign span{flex:1 1 220px}
+.readystep.owned{margin-top:18px;padding:14px;border-radius:12px;border:1px solid var(--line);border-left:3px solid var(--ok);background:var(--panel2)}
+.readystep.owned h3{margin-bottom:4px}
+.readystep.owned p{font-size:14px;color:var(--muted)}
+details.orglink{margin-top:8px}
+details.orglink summary{font-size:13px}
+details.orglink i{font-style:normal;color:var(--muted);font-weight:400}
+.acctopt{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.gcalopt{margin:-6px 0 14px}
+.gcalopt .ico{width:15px;height:15px;vertical-align:-2px}
+
+/* ---------- share link on one line with its buttons ---------- */
+.linkline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.linkline .copyrow{flex:1 1 280px}
+.linkline .sharebtns{margin-top:0;flex-wrap:nowrap}
+
+/* ---------- Google Calendar callout above the grid ---------- */
+.gcalcall{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;margin:0 0 12px;padding:12px 14px;border:1px solid color-mix(in oklab,var(--warn) 45%,var(--line));border-radius:12px;background:color-mix(in oklab,var(--warn) 9%,var(--panel2))}
+.gcic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.gcic .ico{width:18px;height:18px;vertical-align:0}
+.gctext{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.gctext .note{font-size:13px}
+.gcacts{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px}
+@media (min-width:600px){.gcalcall{grid-template-columns:auto minmax(0,1fr) auto}.gcacts{grid-column:auto}}
+.minelegend{margin-top:8px}
+.minelegend .lg:first-child,.legend .lg:first-child{margin-left:0}
+
+/* ---------- make a poll: two columns when the card is wide, so the space beside the calendar is used ---------- */
+@container create (min-width:600px){
+  .pollform{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:28px;grid-template-areas:"title title" "days times" "days tz" "days more" "err err" "act act";grid-template-rows:auto auto auto 1fr auto auto;align-items:start}
+  .pollform > .field:first-child{grid-area:title}
+  .pollform > .days{grid-area:days;margin-bottom:0}
+  .pollform > .times{grid-area:times}
+  .pollform > .tzfield{grid-area:tz}
+  .pollform > details.more{grid-area:more;margin-top:0}
+  .pollform > .formerr{grid-area:err;margin-top:12px}
+  .pollform > .formactions{grid-area:act;margin-top:14px}
+  .pollform .daypick{margin-top:10px}
+  .pollform .cal{margin:0}
+  .pollform .pickcount{text-align:left}
+}
+.dayhours{container-type:inline-size}
+@container (max-width:400px){.dhrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 44px}.dhday{grid-column:1 / -1}.dhrow select{width:100%}}
+
+/* ---------- a little motion ---------- */
+@keyframes wyf-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes wyf-pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.home:not([hidden]) .hero,.home:not([hidden]) .homegrid > *,.home:not([hidden]) .homeside > *{animation:wyf-rise .5s cubic-bezier(.2,.7,.2,1) both}
+.home:not([hidden]) .homegrid > .createcard{animation-delay:.06s}
+.home:not([hidden]) .homeside > :nth-child(1){animation-delay:.12s}
+.home:not([hidden]) .homeside > :nth-child(2){animation-delay:.18s}
+.herologo{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.hero:hover .herologo{transform:rotate(-6deg) scale(1.04)}
+.sendbanner,.gcalcall:not([hidden]),.signpromo{animation:wyf-rise .45s cubic-bezier(.2,.7,.2,1) both}
+.dday[aria-pressed="true"]{animation:wyf-pop .22s ease-out}
+.bt{transition:border-color .15s,background .15s,transform .15s}
+.bt:hover{transform:translateX(2px)}
+@media (prefers-reduced-motion:reduce){
+  .home:not([hidden]) .hero,.home:not([hidden]) .homegrid > *,.home:not([hidden]) .homeside > *,.sendbanner,.gcalcall,.signpromo,.dday[aria-pressed="true"]{animation:none}
+  .herologo,.bt{transition:none}.hero:hover .herologo,.bt:hover{transform:none}
+}

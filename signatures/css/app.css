@@ -38,6 +38,8 @@ button{cursor:pointer}
 a{color:var(--sel)}
 
 .app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+/* the library and a person's page scroll like a normal page; only the editor is a full-height workbench */
+.app[data-view="home"],.app[data-view="person"]{height:auto;min-height:100%}
 /* the jackjaillet.com footer (same markup on every page, filled in by /js/footer.js), compact here;
    the editor hides it so the workbench keeps the full height */
 .app[data-view="editor"] .site-footer{display:none}
@@ -406,7 +408,6 @@ dialog::backdrop{background:rgba(10,14,12,.45)}
 .hbar{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap;min-width:0}
 button.brand{border:0;background:none;padding:2px 4px;border-radius:6px;font-size:14px}
 button.brand:hover{background:var(--panel2)}
-.search.top-search{max-width:420px}
 .stepnav{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
 .stepnav button{border:0;background:none;padding:6px 14px;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:6px}
 .stepnav button+button{border-left:1px solid var(--line)}
@@ -416,14 +417,14 @@ button.brand:hover{background:var(--panel2)}
 .savestate.err{color:var(--danger);text-decoration:underline;cursor:pointer}
 
 #view-home,#view-editor{min-height:0}
-.home{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:0;height:100%}
-.cos{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.home{display:block;padding-bottom:48px}
+.cos{display:flex;flex-direction:column;gap:2px}
 .cos .bitem{width:100%;text-align:left}
 .cos .sw{width:12px;height:12px;border-radius:3px;flex:none}
-.homemain{overflow:auto;padding:22px 24px 48px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.homemain{display:flex;flex-direction:column;gap:18px;min-width:0}
 /* the column scrolls instead of squeezing: without this the template category bar (overflow:hidden) shrank to ~6px and the cards covered its buttons */
 .homemain>*{flex-shrink:0}
-.homemain h1{font-size:20px;margin:0;text-wrap:balance}
+.homemain h2{font-size:20px;margin:0;text-wrap:balance}
 .cohead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .cohead .logo{max-width:140px;max-height:48px;object-fit:contain}
 .cohead .grow{flex:1;min-width:200px}
@@ -446,11 +447,7 @@ button.brand:hover{background:var(--panel2)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .tgrid .pcard .pv{height:auto;aspect-ratio:4/3}
 .tgrid .pcard .pn{font-size:13px;padding:8px 10px}
-#newme{margin-bottom:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
-#newme summary{cursor:pointer;font-weight:600}
-.mefields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 6px}
-.mefields label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
-.mefields input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+
 
 .step2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0;height:100%}
 .step2>.pane2{overflow:auto;background:var(--panel);border-right:1px solid var(--line);min-width:0}
@@ -480,11 +477,8 @@ button.brand:hover{background:var(--panel2)}
 .teamlist .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 @media (max-width:880px){
-  .home{grid-template-columns:1fr;height:auto}
-  .cos{border-right:0;border-bottom:1px solid var(--line);max-height:none}
   .step2{grid-template-columns:1fr;height:auto}
   .step2>.pane2{border-right:0;border-bottom:1px solid var(--line)}
-  .homemain{padding:16px}
 }
 
 [hidden]{display:none!important}
@@ -518,8 +512,8 @@ button.brand:hover{background:var(--panel2)}
 .gsiwrap{min-height:44px;display:flex;justify-content:center}
 
 /* site typography: serif display for page and section headings */
-.homemain h1,.pwrap h2,.ptitle,.dlg header h2,.sharecard :is(h2,h3){font-family:var(--serif);font-weight:600;letter-spacing:0}
-.homemain h1{font-size:26px}
+.homemain h2,.pwrap h2,.ptitle,.dlg header h2,.sharecard :is(h2,h3){font-family:var(--serif);font-weight:600;letter-spacing:0}
+.homemain .cohead h2{font-size:26px}
 .pwrap h2{font-size:22px}
 .ptitle{font-size:28px;line-height:1.2}
 .sharecard :is(h2,h3){font-size:17px}
@@ -553,7 +547,6 @@ button.brand:hover{background:var(--panel2)}
   .themebtn{margin-left:auto}
   .hbar{order:3;flex:1 1 100%;gap:6px}
   .hbar .spacer{display:none}
-  .search.top-search{flex:1 1 100%;max-width:none}
   /* editor rows: back + save state + undo/redo, then name + company, then steps, then copy */
   #back{order:1}
   #savestate{order:2;margin-left:auto}
@@ -563,7 +556,7 @@ button.brand:hover{background:var(--panel2)}
   .stepnav{flex:1 1 100%;order:5}
   .stepnav button{flex:1;justify-content:center;padding:8px 6px}
   #copygmail{flex:1 1 100%;justify-content:center;order:6}
-  .homemain{padding:14px 12px 40px}
+  .libmain{padding:14px 12px 18px}
   .newcard{min-height:96px}
   .sgrid{grid-template-columns:1fr}
   .tgrid{grid-template-columns:1fr}
@@ -661,3 +654,100 @@ button.brand:hover{background:var(--panel2)}
 .iresetall{margin:14px 12px 18px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .iresetall .btn svg{width:11px;height:11px;fill:currentColor;margin-right:5px}
 .ro-design .greset,.ro-design .iresetall{display:none}
+
+/* ---------- the library page, in WhenUFree's format: hero, cards, two-tier footer ---------- */
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 16px}
+@media (min-width:720px){.wrap{padding:0 24px}}
+.hero{display:flex;align-items:center;gap:18px;padding:26px 0 22px}
+.herotext{min-width:0}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.1rem,5.4vw,3rem);line-height:1.05;letter-spacing:-.005em;margin:0 0 6px}
+.hero h1 em{font-style:italic;padding:0 .04em;background:linear-gradient(135deg,#6ea0ff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 em{background-image:linear-gradient(135deg,#2447c9,#6a3df0)}
+.herologo{display:block;flex:none;width:64px;height:64px;border-radius:18px;box-shadow:0 10px 34px rgba(58,95,220,.45);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.hero:hover .herologo{transform:rotate(-6deg) scale(1.04)}
+.lede{font-size:1.05rem;line-height:1.55;color:var(--muted);max-width:62ch;margin:0}
+@media (max-width:520px){.hero{gap:14px;padding:18px 0 16px}.herologo{width:48px;height:48px;border-radius:14px}}
+.homegrid{display:grid;gap:20px;align-items:start}
+@media (min-width:920px){.homegrid{grid-template-columns:270px minmax(0,1fr)}.homeside{position:sticky;top:16px}}
+.homeside{display:grid;gap:16px;min-width:0}
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.cosbox{padding:10px 8px}
+.backup .label{margin:0 0 4px}
+.backup .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.libmain{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 24px}
+.libbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.libbar .search{flex:1 1 240px;max-width:none;padding:9px 14px;border:1px solid var(--line-strong);border-radius:999px}
+.libbar .btn.primary{padding:9px 18px}
+.sgrid .scard{background:var(--panel2)}
+.sgrid .scard .meta{background:var(--panel2)}
+
+/* account button: Google mark when signed out, your initial when signed in */
+.acctbtn .gicon{width:15px;height:15px}
+.acctbtn.in{padding-left:4px}
+.avatar{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#3a7bff 0%,#2447c9 55%,#6a3df0 100%);color:#fff;font-size:11px;font-weight:700}
+@media (max-width:420px){.acctbtn.in .acctlabel{display:none}}
+
+/* two-tier footer, same as WhenUFree */
+.appfoot{padding:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--panel)}
+.appfoot .wrap.af-top{display:grid;align-items:start;gap:24px 40px;padding-top:32px;padding-bottom:26px}
+@media (min-width:820px){.appfoot .wrap.af-top{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+.af-app{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.af-app img{width:36px;height:36px;border-radius:10px;box-shadow:0 4px 16px rgba(58,123,255,.35)}
+.af-brand p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:40ch;line-height:1.5}
+.af-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+.af-col h2{font-family:var(--ui);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.af-col ul{list-style:none;margin:0;padding:0}
+.af-col a,.af-col button{display:inline-block;padding:5px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-decoration:none;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.af-col a:hover,.af-col button:hover{color:var(--sel);text-decoration:underline;text-underline-offset:3px}
+.af-col a[aria-current]{color:var(--sel)}
+@media (pointer:coarse){.af-col a,.af-col button{padding:9px 0}}
+.appfoot .wrap.af-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;border-top:1px solid var(--line);padding-top:6px;padding-bottom:6px}
+.appfoot .af-bottom small{margin-left:auto}
+.appfoot .footer-links{font-size:13px}
+.appfoot .site-footer .brand img,.appfoot .brand img{width:24px;height:24px}
+
+/* New signature window: your details first, then the categories, nothing squeezed against the header */
+#newnote{margin:0 0 12px}
+.newbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+
+/* your details: fills its box, four across on wide screens */
+.mebox{border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;background:var(--panel2);container-type:inline-size}
+.mebox summary{cursor:pointer;font-weight:600;font-size:14px;padding:2px 0}
+.mefields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;margin:12px 0 10px}
+@container (max-width:700px){.mefields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:250px){.mefields{grid-template-columns:minmax(0,1fr)}}
+.mefields label,.metools,.melogo label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.mefields input,.melogo input{width:100%;min-height:36px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);color:var(--ink)}
+.mefields input:focus,.melogo input:focus{border-color:var(--sel);outline:none;box-shadow:0 0 0 3px color-mix(in oklab,var(--sel) 25%,transparent)}
+.metbtns{display:flex;gap:6px}
+.metbtns .btn{flex:1 1 0;justify-content:center;min-height:36px;padding:4px 8px;background:var(--panel)}
+.metbtns .btn svg{width:13px;height:13px}
+.metbtns .btn.on{border-color:var(--sel);color:var(--sel)}
+.mefields label.mecolor{position:relative;display:inline-flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer;overflow:hidden;font-size:12px;color:var(--ink)}
+.metbtns .btn.on.mecolor{color:var(--ink)}
+.mecolor input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.mesw{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}
+.mesw.none{background:conic-gradient(#e0245e,#f59e0b,#16a34a,#2453e6,#7c3aed,#e0245e)}
+.melogo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 14px;margin:0 0 10px}
+.melogo label{flex:1 1 300px}
+.melogo i{font-style:normal;opacity:.8}
+.melogo .linkq{padding-bottom:10px}
+.mefoot{margin:2px 0 0}
+#homeme{margin:2px 0 0}
+
+/* a little motion */
+@keyframes ss-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.app[data-view="home"] .hero,.app[data-view="home"] .homeside > *,.app[data-view="home"] .libmain{animation:ss-rise .5s cubic-bezier(.2,.7,.2,1) both}
+.app[data-view="home"] .homeside > :nth-child(1){animation-delay:.06s}
+.app[data-view="home"] .homeside > :nth-child(2){animation-delay:.12s}
+.app[data-view="home"] .libmain{animation-delay:.1s}
+.tgrid .pcard,.sgrid .scard,.newcard{transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s,border-color .2s}
+.tgrid .pcard:hover,.sgrid .scard:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.22)}
+:root[data-theme="light"] .tgrid .pcard:hover,:root[data-theme="light"] .sgrid .scard:hover{box-shadow:0 12px 30px rgba(20,23,29,.12)}
+#newgrid .tgrid .pcard,#hometgrid .tgrid .pcard{animation:ss-rise .35s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.hero:hover .herologo,.tgrid .pcard:hover,.sgrid .scard:hover{transform:none}}
+@media (max-width:640px){
+  /* phones: the sign-in button stays on the first row, beside the theme switch */
+  .hbar.home-only{order:0;flex:0 0 auto;margin-left:auto}
+  .app[data-view="home"] .themebtn{margin-left:0}
+}

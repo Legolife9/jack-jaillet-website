@@ -130,6 +130,9 @@ const copyRow = (value, label, primary) => `<div class="copyrow"><input type="te
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-copy]');
   if (b) { copyText(b.dataset.copy, b); return; }
+  const ab = e.target.closest('[data-about]');
+  if (ab) { openAbout(ab.dataset.about); return; }
+  if (e.target.closest('[data-acct]')) { openAccount(); return; }
   const sh = e.target.closest('[data-share]');
   if (sh) { try { await navigator.share({ title: sh.dataset.title, text: `When are you free for “${sh.dataset.title}”?`, url: sh.dataset.share }); } catch (x) {} }
 });
@@ -256,7 +259,7 @@ function pollForm(box, init, opts) {
   <form class="pollform" novalidate>
     <label class="field"><span>What's it for?</span>
       <input name="title" type="text" maxlength="120" required autocomplete="off" enterkeyhint="next" placeholder="Club meeting, study group, dinner…" value="${esc(init ? init.title : '')}"></label>
-    <fieldset class="field">
+    <fieldset class="field days">
       <legend>Which days?</legend>
       <div class="seg" role="radiogroup" aria-label="Kind of poll">
         <button type="button" role="radio" data-mode="dates">Specific dates</button>
@@ -265,7 +268,7 @@ function pollForm(box, init, opts) {
       <div class="daypick"></div>
       <p class="pickcount note" aria-live="polite"></p>
     </fieldset>
-    <div class="field">
+    <div class="field times">
       <span id="${uid}-tl">Between what times?</span>
       <div class="timerow" role="group" aria-labelledby="${uid}-tl">
         <select name="start" aria-label="Earliest time"></select>
@@ -277,7 +280,7 @@ function pollForm(box, init, opts) {
         <div class="dhlist" id="${uid}-dh" role="group" aria-label="Times for specific days" hidden></div>
       </div>
     </div>
-    <label class="field"><span>Time zone</span><select name="tz">${tzOptions(tz0)}</select>
+    <label class="field tzfield"><span>Time zone</span><select name="tz">${tzOptions(tz0)}</select>
       <small class="note">The times above are in this zone. Everyone else sees the poll in their own.</small></label>
     <details class="more"${init && (init.details || init.step !== 30 || init.locked) ? ' open' : ''}>
       <summary>More options</summary>
@@ -324,7 +327,7 @@ function pollForm(box, init, opts) {
       pick.innerHTML = `<div class="wkpick" role="group" aria-label="Days of the week">${order.map(wd =>
         `<button type="button" class="wd" data-wd="${wd}" aria-pressed="${st.weekdays.has(wd)}"><span aria-hidden="true">${esc(wdName(wd, 'short'))}</span><span class="sr-only">${esc(wdName(wd, 'long'))}</span></button>`).join('')}</div>`;
       const n = st.weekdays.size;
-      count.textContent = n ? `Every ${order.filter(w => st.weekdays.has(w)).map(w => wdName(w, 'long')).join(', ')}` : 'Pick at least one day.';
+      count.textContent = n ? `Every ${order.filter(w => st.weekdays.has(w)).map(w => wdName(w, 'long')).join(', ')}` : 'Please pick at least one day.';
       drawHours();
       return;
     }
@@ -375,7 +378,7 @@ function pollForm(box, init, opts) {
       ${body}
     </div>`;
     const n = st.dates.size;
-    count.innerHTML = n ? `${plural(n, 'day')} picked · <button type="button" class="linkbtn" data-clear>Clear</button>` : 'Tap or drag across the dates you’re considering.';
+    count.innerHTML = n ? `${plural(n, 'day')} picked · <button type="button" class="linkbtn" data-clear>Clear</button>` : 'Please pick some days: tap or drag across the dates you’re considering.';
     drawHours();
   }
 
@@ -401,7 +404,7 @@ function pollForm(box, init, opts) {
       : `${chev('M12 5v14M5 12h14')}Set different times for specific days`;
     list.hidden = !st.dhOpen;
     if (!st.dhOpen) return;
-    if (!days.length) { list.innerHTML = '<p class="note">Pick some days first, then give any of them their own times.</p>'; return; }
+    if (!days.length) { list.innerHTML = '<p class="note">Please pick some days first, then give any of them their own times.</p>'; return; }
     const i = inc();
     list.innerHTML = days.map(d => {
       const own = ownHours(d.key);
@@ -523,10 +526,10 @@ function pollForm(box, init, opts) {
       if (e > s && !(s === start && e === end)) hours[d] = [s, e];
     }
     let err = '';
-    if (!title) err = 'Give the poll a name.';
-    else if (!days.length) err = 'Pick at least one day.';
-    else if (end <= start) err = 'The end time has to be after the start time.';
-    else if (C.slotCount({ days, start, end, step, hours }) > 2000) err = 'That’s a lot of time slots. Pick fewer days, a shorter window, or longer slots.';
+    if (!title) err = 'Please give the poll a name.';
+    else if (!days.length) err = 'Please pick some days for the poll.';
+    else if (end <= start) err = 'Please choose an end time after the start time.';
+    else if (C.slotCount({ days, start, end, step, hours }) > 2000) err = 'That’s a lot of time slots. Please pick fewer days, a shorter window, or longer slots.';
     return { err, v: { title, details: F.details.value.trim(), mode: st.mode, days, start, end, step, tz, hours, password: F.password.value, nopass: !!(F.nopass && F.nopass.checked) } };
   }
 
@@ -586,34 +589,59 @@ function shareButtons(url, title) {
 
 function showAdminLink(id, token, fresh) {
   const url = pollUrl(id), title = (known()[id] || {}).title || (S.ev && S.ev.id === id ? S.ev.title : '');
+  // signed in, the poll belongs to the account, so the organizer link is only a spare
+  const owned = !!user && (fresh || !!(S.ev && S.ev.id === id && S.ev.owned));
+  const no = n => fresh ? `<span class="stepno" aria-hidden="true">${n}</span>` : '';
   openDialog(fresh ? 'Your poll is ready' : 'Organizer link', `
     ${fresh ? `<div class="readyhero">
       <img class="readylogo" src="assets/logo.svg" alt="" width="56" height="56">
       <div><p class="readykicker">${ICON.check}Poll created</p><p class="readytitle">${esc(title || 'Your poll')}</p></div>
     </div>
     <div class="readystep">
-      <h3><span class="stepno" aria-hidden="true">1</span>Send this link to your group</h3>
-      <div class="biglink">${copyRow(url, 'Link for your group', true)}</div>
-      ${shareButtons(url, title)}
+      <h3>${no(1)}Send this link to your group</h3>
+      <div class="biglink linkline">${copyRow(url, 'Link for your group', true)}${shareButtons(url, title)}</div>
     </div>` : ''}
-    <div class="readystep keep">
-      <h3>${fresh ? '<span class="stepno" aria-hidden="true">2</span>Save your organizer link' : 'Your organizer link'}</h3>
-      <p>It lets you edit the poll, pick the final time and remove answers.${user ? ' The poll is also saved to your account, so you can get back to it from any device where you sign in.' : ' This browser remembers it, but if you switch devices or clear your browsing data, this link is the only way back in as the organizer.'} Keep it to yourself, or give it to a co-organizer.</p>
+    ${owned ? `<div class="readystep owned">
+      <h3>${no(2)}Manage it from your account</h3>
+      <p>You’re signed in as <b>${esc(user.email || 'you')}</b>, so you can edit the poll, pick the final time and remove answers from any device. There’s no link to keep track of.</p>
+      <details class="orglink"><summary>Organizer link <i>(optional, for a co-organizer)</i></summary>${secretRow(url + '#admin=', token, 'Organizer link')}</details>
+    </div>` : `<div class="readystep keep">
+      <h3>${no(2)}${fresh ? 'Save your organizer link' : 'Your organizer link'}</h3>
+      <p>It lets you edit the poll, pick the final time and remove answers. This browser remembers it, but if you switch devices or clear your browsing data, this link is the only way back in as the organizer. Keep it to yourself, or give it to a co-organizer.</p>
       ${secretRow(url + '#admin=', token, 'Organizer link')}
-    </div>
-    ${!user && googleOn ? '<p class="note">Or <button type="button" class="linkbtn" data-signin>sign in with Google</button> to keep your polls on every device.</p>' : ''}
-    <div class="dlgactions"><button type="button" class="btn primary" data-done>${fresh ? 'I’ve saved it' : 'Done'}</button></div>`,
-  b => { b.querySelector('[data-done]').onclick = closeDialog; const s = b.querySelector('[data-signin]'); if (s) s.onclick = openAccount; }, { cls: fresh ? 'ready' : '' });
+      ${googleOn ? `<div class="orsign"><span>Rather not keep track of a link? Sign in and the poll is saved to your account.</span><button type="button" class="btn sm" data-acct>${ICON.google}Sign in instead</button></div>` : ''}
+    </div>`}
+    <div class="dlgactions"><button type="button" class="btn primary" data-done>${fresh && !owned ? 'I’ve saved it' : 'Done'}</button></div>`,
+  b => { b.querySelector('[data-done]').onclick = closeDialog; }, { cls: fresh ? 'ready' : '' });
 }
 function whenSummary(p) {
   if (!p.days || !p.days.length) return '';
   return C.daysSummary(p, LOC);
 }
 
+// under "Your polls": who the list belongs to, and a sign-in offer for people who aren't signed in
+let myPollCount = 0;
+function renderPollsNote() {
+  const who = $('#mypolls-who'), box = $('#mypolls-empty');
+  if (!who || !box) return;
+  const n = myPollCount;
+  who.textContent = user ? 'On every device' : n ? 'On this browser' : '';
+  if (user) box.innerHTML = n ? '' : '<p class="note emptynote">Polls you make or answer while signed in show up here, on any device.</p>';
+  else if (googleOn) box.innerHTML = `<div class="signpromo">
+      <span class="sp-ic" aria-hidden="true">${ICON.google}</span>
+      <div class="sp-text"><b>${n ? 'See these polls on every device' : 'Keep your polls on every device'}</b>
+        <p class="note">Sign in with Google to find the polls you make and answer anywhere, and pick the final time without an organizer link. It’s optional.</p>
+        <button type="button" class="btn sm primary" data-acct>Sign in with Google</button></div>
+    </div>`;
+  else box.innerHTML = n ? '' : '<p class="note emptynote">Polls you make or answer on this browser show up here.</p>';
+}
+
 async function renderMyPolls() {
-  const card = $('#mypolls-card'), list = $('#mypolls');
+  const list = $('#mypolls');
   const draw = rows => {
-    card.hidden = !rows.length;
+    myPollCount = rows.length;
+    list.hidden = !rows.length;
+    renderPollsNote();
     rows.sort((a, b) => (b.activity || 0) - (a.activity || 0));
     list.innerHTML = rows.map(r => {
       const fresh = r.organizer && r.count != null && r.count > (r.seenCount || 0) ? r.count - (r.seenCount || 0) : 0;
@@ -667,13 +695,14 @@ const S = {
   dirty: false, saving: false, saveAgain: false, saveState: '', saveErr: '',
   paint: 'yes', kbTarget: null, tab: 'mine', mineMode: '',
   only: new Set(),     // people the group view is narrowed to (empty = everyone)
-  focusKey: null, pinned: false, hl: null, busy: new Set(), newNames: [], gone: false
+  focusKey: null, pinned: false, hl: null, busy: new Set(), newNames: [], gone: false,
+  best: [], calHide: false, autoCal: null
 };
 
 function resetPollState(id) {
   Object.assign(S, { id, ev: null, lastSig: '', lay: null, laySig: '', labels: new Map(), tz: HOME_TZ, me: null, mine: null,
     dirty: false, saving: false, saveAgain: false, saveState: '', paint: 'yes', mineMode: '', only: new Set(),
-    focusKey: null, pinned: false, hl: null, busy: new Set(store.get('wyf.busy.' + id, [])), newNames: [], gone: false, tab: 'mine' });
+    focusKey: null, pinned: false, hl: null, busy: new Set(store.get('wyf.busy.' + id, [])), newNames: [], gone: false, tab: 'mine', calHide: false, best: [] });
 }
 
 async function openEvent(id) {
@@ -838,8 +867,8 @@ function renderHead() {
     <h1>${esc(ev.title)}</h1>
     ${ev.details ? `<p class="details">${linkify(esc(ev.details)).replace(/\n/g, '<br>')}</p>` : ''}
     ${bare ? `<div class="sendbanner">
-      <div class="sb-text"><p class="sb-title">Send this link to your group</p><p class="sb-sub">Everyone adds their own times. No sign-up, any phone, their own time zone.</p></div>
-      <div class="sb-link">${copyRow(pollUrl(ev.id), 'Link to this poll', true)}${shareButtons(pollUrl(ev.id), ev.title)}</div>
+      <div class="sb-text"><p class="sb-title">Send this link to your group.</p><p class="sb-sub">Everyone adds their own times.</p></div>
+      <div class="sb-link linkline">${copyRow(pollUrl(ev.id), 'Link to this poll', true)}${shareButtons(pollUrl(ev.id), ev.title)}</div>
     </div>` : `<div class="sharebar">
       ${copyRow(pollUrl(ev.id), 'Link to this poll')}
       ${navigator.share ? `<button type="button" class="btn sm" data-act="share">${ICON.share}Share</button>` : ''}
@@ -888,10 +917,15 @@ function slotsBetween(s, e) { return S.lay.keys.filter(k => k >= s && k < e); }
 
 function renderOrg() {
   const box = $('#ev-org'), ev = S.ev;
-  if (!ev.admin) { box.innerHTML = ''; return; }
+  if (!ev.admin) {
+    // a poll made while signed in can be managed by signing in, without the organizer link
+    box.innerHTML = !user && googleOn && ev.has_owner ? `<p class="orgnudge note">Made this poll? <button type="button" class="linkbtn" data-act="signin">Sign in</button> to edit it and pick the final time.</p>` : '';
+    return;
+  }
   const n = ev.responses.length;
   box.innerHTML = `<section class="orgbar" aria-label="Organizer tools">
-    <p><b>You’re the organizer.</b> ${S.newNames.length ? `New since you last looked: ${esc(S.newNames.join(', '))}.` : n ? esc(plural(n, 'person has', 'people have')) + ' answered.' : 'No answers yet.'}</p>
+    <p><b>You’re the organizer.</b> ${S.newNames.length ? `New since you last looked: ${esc(S.newNames.join(', '))}.` : n ? esc(plural(n, 'person has', 'people have')) + ' answered.' : 'No answers yet.'}
+      ${!user && googleOn && !ev.owned ? '<span class="orgsign"><button type="button" class="linkbtn" data-act="signin">Sign in</button> to manage it from any device.</span>' : ''}</p>
     <div class="orgactions">
       ${ev.final ? '' : `<button type="button" class="btn sm primary" data-act="finalize"${n ? '' : ' disabled title="Wait for some answers first"'}>Pick the final time</button>`}
       <button type="button" class="btn sm" data-act="edit">Edit poll</button>
@@ -1084,7 +1118,10 @@ function renderMine(rebuild) {
     renderCalState();
     setSave(S.saveState || (S.dirty ? 'pending' : ''));
     paintMine();
+    maybeAutoCal();
   }
+  // Google's script is loaded ahead, so its window can open straight from a click
+  if (user && googleOn && !ev.final) loadGsi().catch(() => {});
 }
 
 function joinHTML() {
@@ -1092,6 +1129,7 @@ function joinHTML() {
   return `<div class="panehead"><h2>Add your availability</h2></div>
   <form class="joinform" data-form="join" novalidate>
     <label class="field"><span>Your name</span><input name="name" type="text" maxlength="60" autocomplete="name" enterkeyhint="go" required value="${esc(acctName)}" placeholder="Your name"></label>
+    ${user && googleOn ? `<label class="check gcalopt"><input type="checkbox" name="gcal"${store.get('wyf.autocal', true) ? ' checked' : ''}> ${ICON.google}Show my Google Calendar on my grid</label>` : ''}
     ${user ? `<p class="note">Signed in as ${esc(user.email || 'you')}. Your answers are saved to your account, so you can change them from any device.</p>` : `
     <details class="pwopt"><summary>Protect my answers with a password <i>(optional)</i></summary>
       <label class="field"><span>Password</span><input name="pw" type="password" maxlength="72" autocomplete="new-password"></label>
@@ -1116,6 +1154,11 @@ function mineHTML() {
   const touch = coarse();
   return `<div class="panehead"><h2>Your availability</h2><span class="savestate" id="savestate" aria-live="polite"></span></div>
   <p class="who"></p>
+  <div class="gcalcall" id="gcalcall" hidden>
+    <span class="gcic" aria-hidden="true">${ICON.google}</span>
+    <div class="gctext"><b>Check this poll against your Google Calendar</b><span class="note">Your busy times show as amber stripes, so you know what to leave blank. Read-only, and it stays in this browser.</span></div>
+    <div class="gcacts"><button type="button" class="btn sm primary" data-act="gcal-import">${ICON.cal}Check my calendar</button><button type="button" class="btn sm ghost" data-act="gcal-hide">Not now</button></div>
+  </div>
   <div class="toolbar">
     <div class="paint" role="radiogroup" aria-label="What marking a time does">
       <button type="button" role="radio" data-paint="yes"><span class="sw y" aria-hidden="true"></span>Available</button>
@@ -1125,6 +1168,12 @@ function mineHTML() {
   </div>
   <p class="hint note">${touch ? 'Drag on the grid to mark times, or tap one at a time. Swipe on the times or the day names to scroll.' : 'Click and drag across the times you’re free. Click a marked time again to clear it.'}</p>
   <div class="gridwrap" id="mgrid"></div>
+  <div class="legend minelegend" role="group" aria-label="What the colors mean">
+    <span class="lg"><span class="sw y" aria-hidden="true"></span>Available</span>
+    <span class="lg"><span class="sw m" aria-hidden="true"></span>If needed</span>
+    <span class="lg"><span class="sw n" aria-hidden="true"></span>Not marked</span>
+    <span class="lg" id="busylg" hidden><span class="sw b" aria-hidden="true"></span>Busy on your calendar</span>
+  </div>
   <div class="minefoot">
     <label class="field"><span>Note <i>(optional)</i></span><input id="mynote" type="text" maxlength="200" placeholder="e.g. Can only do after 4" enterkeyhint="done"></label>
     <div class="calrow">${googleOn ? `<button type="button" class="btn sm gbtn" data-act="gcal-import">${ICON.google}Import Google Calendar</button>` : ''}<button type="button" class="btn sm" data-act="cal">${ICON.cal}${googleOn ? 'Use a calendar file' : 'Check against my calendar'}</button><span class="calstate note" id="calstate" aria-live="polite"></span></div>
@@ -1258,7 +1307,7 @@ function paintGroup() {
   const n = ps.length;
   const t = C.tally(ps);
   const best = C.bestTimes(S.ev, all, 3);
-  S.best = best.length && !S.only.size ? [best[0].start, best[0].end] : null;
+  S.best = S.only.size ? [] : best.filter(b => b.rank === 1).map(b => [b.start, b.end]);
   for (const [k, el] of groupCells) {
     const c = t.get(k);
     const yes = c ? c.yes.length : 0, maybe = c ? c.maybe.length : 0;
@@ -1270,8 +1319,8 @@ function paintGroup() {
   drawBlocks();
   $('#gcount').textContent = S.only.size ? `Showing ${S.only.size} of ${all.length}` : plural(all.length, 'response');
   $('#glegend').innerHTML = `<span class="ramp" aria-hidden="true"><i></i></span><span>0</span><span class="grow">→</span><span>${n} free</span>
-    <span class="lg"><span class="sw mb" aria-hidden="true"></span>someone can if needed</span>
-    ${best.length && !S.only.size ? '<span class="lg"><span class="sw best" aria-hidden="true"></span>best time</span>' : ''}`;
+    <span class="lg"><span class="sw mb" aria-hidden="true"></span>Striped: someone can make it if needed</span>
+    ${S.best.length ? `<span class="lg"><span class="sw best" aria-hidden="true"></span>Most available${S.best.length > 1 ? ' (tied)' : ''}</span>` : ''}`;
   renderBest(best, all);
   renderPeople(all);
   if (S.focusKey != null && !$('#gdetail').hidden) showDetail(S.focusKey);
@@ -1285,10 +1334,10 @@ function drawBlocks() {
   let layer = $('.blocks', g);
   if (!layer) { layer = document.createElement('div'); layer.className = 'blocks'; layer.setAttribute('aria-hidden', 'true'); g.appendChild(layer); }
   layer.textContent = '';
-  const same = S.best && S.hl && S.best[0] === S.hl[0] && S.best[1] === S.hl[1];
-  const runs = [];
-  if (S.best) runs.push({ r: S.best, cls: 'best' + (same ? ' on' : ''), label: 'Best time' });
-  if (S.hl && !same) runs.push({ r: S.hl, cls: 'on', label: '' });
+  const isHl = r => !!S.hl && S.hl[0] === r[0] && S.hl[1] === r[1];
+  const top = S.best || [];
+  const runs = top.map(r => ({ r, cls: 'best' + (isHl(r) ? ' on' : ''), label: top.length > 1 ? 'Tied for most' : 'Most available' }));
+  if (S.hl && !top.some(isHl)) runs.push({ r: S.hl, cls: 'on', label: '' });
   for (const run of runs) {
     const byCol = new Map();
     for (const k of slotsBetween(run.r[0], run.r[1])) {
@@ -1317,18 +1366,30 @@ function drawBlocks() {
 }
 const blockWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => drawBlocks()) : null;
 
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function rankLabel(b) {
+  if (b.rank === 1) return b.tied ? 'Tied for most available' : 'Most available';
+  return (b.tied ? 'Tied for ' : '') + ordinal(b.rank);
+}
+
 function renderBest(best, all) {
   const box = $('#gbest');
   if (!box) return;
   const ev = S.ev;
   if (!best.length) { box.innerHTML = ''; return; }
   const canPick = ev.admin && !ev.final;
-  box.innerHTML = `<h3 class="subh">Best times</h3><ol class="best">${best.map((b, i) => {
+  const tops = best.filter(b => b.rank === 1).length;
+  const req = (ev.required || []).length;
+  box.innerHTML = `<h3 class="subh">Most available times</h3>
+    <p class="note bestsum">${tops > 1 ? `<b>${tops} times tie for the most people free.</b> Any of them works${canPick ? '; pick whichever suits the group' : ''}. ` : ''}Ranked by how many people are free, counting “if needed” as half${req ? ', with starred people first' : ''}.</p>
+    <ol class="best">${best.map(b => {
     const lab = C.rangeLabel(b.start, b.end, S.tz, ev.mode, LOC);
     const who = `${b.yes.length} of ${all.length} free${b.maybe.length ? `, ${b.maybe.length} if needed` : ''}`;
     const miss = b.no.length ? `Missing ${nameList(b.no)}` : 'Everyone';
-    return `<li><button type="button" class="bt${i === 0 ? ' first' : ''}${S.hl && S.hl[0] === b.start && S.hl[1] === b.end ? ' on' : ''}" data-s="${b.start}" data-e="${b.end}" aria-pressed="${!!(S.hl && S.hl[0] === b.start)}">
-      <span class="bwhen"><b>${esc(lab.day)}</b><span>${esc(lab.time)}</span>${i === 0 ? '<span class="tag besttag">Best</span>' : ''}</span>
+    const on = !!S.hl && S.hl[0] === b.start && S.hl[1] === b.end;
+    return `<li><button type="button" class="bt${b.rank === 1 ? ' first' : ''}${on ? ' on' : ''}" data-s="${b.start}" data-e="${b.end}" aria-pressed="${on}">
+      <span class="brank${b.tied ? ' tie' : ''}" aria-hidden="true">${b.rank}</span>
+      <span class="bwhen"><b>${esc(lab.day)}</b><span>${esc(lab.time)}</span><span class="tag ${b.rank === 1 ? 'besttag' : 'ranktag'}">${esc(rankLabel(b))}</span></span>
       <span class="bwho">${esc(who)} · ${esc(miss)}${b.missingReq ? ' <span class="tag warn">required person missing</span>' : ''}</span></button>
       ${canPick ? `<button type="button" class="btn sm" data-act="pick" data-s="${b.start}" data-e="${b.end}">Pick</button>` : ''}</li>`;
   }).join('')}</ol>`;
@@ -1454,6 +1515,7 @@ $('#view-event').addEventListener('click', async e => {
     }
     case 'cal': openCalendar(); break;
     case 'gcal-import': importGoogle(t); break;
+    case 'gcal-hide': S.calHide = true; renderCalState(); break;
     case 'calclear': S.busy = new Set(); store.del('wyf.busy.' + S.id); paintMine(); renderCalState(); break;
     case 'closedetail': hideDetail(true); break;
     case 'everyone': S.only.clear(); paintGroup(); break;
@@ -1538,7 +1600,10 @@ $('#view-event').addEventListener('submit', async e => {
     const name = f.elements.name.value.trim();
     const pw = f.elements.pw ? f.elements.pw.value : '';
     const fail = m => { err.innerHTML = m; err.hidden = false; };
-    if (!name) { fail('Type your name so people know who’s free.'); f.elements.name.focus(); return; }
+    if (!name) { fail('Please type your name so people know who’s free.'); f.elements.name.focus(); return; }
+    const wantCal = f.elements.gcal ? f.elements.gcal.checked : null;
+    if (wantCal !== null) { store.set('wyf.autocal', wantCal); store.set('wyf.autocal.set', true); }
+    const calToken = wantCal ? googleToken().catch(() => null) : null;
     btn.disabled = true;
     try {
       const r = await rpc('wyf_join', { p_id: S.id, p_name: name, p_password: pw || null, p_event_password: S.pass });
@@ -1559,6 +1624,7 @@ $('#view-event').addEventListener('submit', async e => {
       remember(S.id, { rid: r.rid, token: r.token || null, name: r.name });
       S.mine = null; S.mineMode = ''; S.lastSig = '';
       await load();
+      if (calToken) calToken.then(tk => { if (tk && S.me && S.autoCal !== S.id && !S.busy.size) { S.autoCal = S.id; importGoogle(null, null, true); } });
       const first = $('#mgrid .c[tabindex="0"]');
       if (first && !coarse()) first.focus({ preventScroll: true });
       if (coarse()) { const tb = $('#pane-mine .toolbar'); if (tb) tb.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -1692,7 +1758,22 @@ function renderCalState() {
   const el = $('#calstate');
   if (!el) return;
   const n = [...S.busy].filter(k => S.keySet.has(k)).length;
-  el.innerHTML = S.busy.size ? `${plural(n, 'busy time')} from your calendar shown as stripes. <button type="button" class="linkbtn" data-act="calclear">Hide</button>` : '';
+  el.innerHTML = S.busy.size ? `${plural(n, 'busy time')} from your calendar shown as amber stripes. <button type="button" class="linkbtn" data-act="calclear">Hide</button>` : '';
+  const lg = $('#busylg');
+  if (lg) lg.hidden = !S.busy.size;
+  const call = $('#gcalcall');
+  if (call) call.hidden = !(user && googleOn && canEdit() && !S.busy.size && !S.calHide);
+}
+
+// Signed in with Google, people can have every poll checked against their calendar. Google's
+// window needs a click to open, so it runs by itself only while this page still holds a token
+// from an earlier check; otherwise the "Check my calendar" box above the grid is one click away.
+const autoCal = () => store.get('wyf.autocal', false);
+function maybeAutoCal() {
+  if (!user || !googleOn || !canEdit() || S.busy.size || !autoCal() || S.autoCal === S.id) return;
+  if (!(gcalToken && gcalToken.until > Date.now() + 60000)) return;
+  S.autoCal = S.id;
+  importGoogle(null, null, true);
 }
 
 // shows what came back from a calendar (Google or .ics files), with an offer to fill in the rest
@@ -1764,19 +1845,24 @@ async function googleBusy(from, to) {
   }
   return busy;
 }
-async function importGoogle(btn, out) {
-  const state = out || $('#calstate');
+async function importGoogle(btn, out, auto) {
+  const state = out || (btn && btn.closest('.calrow') ? $('#calstate') : null);
   if (btn) btn.disabled = true;
   if (state) state.textContent = 'Opening Google…';
   try {
     const keys = S.lay.keys;
     const busy = await googleBusy(keys[0] * 60000, (keys[keys.length - 1] + S.ev.step) * 60000);
     const n = useBusy(busy);
+    // the first time someone signed in checks their calendar, later polls do it for them
+    const first = !!user && !store.get('wyf.autocal.set', false);
+    if (first) { store.set('wyf.autocal', true); store.set('wyf.autocal.set', true); }
+    const msg = (auto ? 'Checked your Google Calendar: ' : 'Imported your Google Calendar: ') +
+      (n ? `${plural(n, 'busy time')} striped on your grid.` : 'you’re free for every time in this poll.');
     if (out) busyResult(out, n, 'Imported from Google Calendar. ');
-    else toast(n ? `Imported your Google Calendar: ${plural(n, 'busy time')} striped on your grid.` : 'Imported your Google Calendar: you’re free for every time in this poll.');
+    else toast(first ? msg + ' Other polls will check it too.' : msg, first ? { label: 'Don’t', run: () => store.set('wyf.autocal', false) } : null);
   } catch (e) {
     if (state) state.textContent = e.message;
-    else toast(e.message);
+    else if (!auto) toast(e.message);
   }
   if (btn) btn.disabled = false;
 }
@@ -1825,41 +1911,56 @@ function openCalendar() {
 }
 /* ---------- accounts (optional, shared with Signature Studio) ---------- */
 
+const acctName = () => user ? ((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email || '') : '';
 function renderAccount() {
-  const b = $('#acctbtn');
-  if (!sb) { b.hidden = true; return; }
+  const b = $('#acctbtn'), f = $('#footacct'), ca = $('#createacct');
+  if (!sb) { b.hidden = true; if (f) f.closest('li').hidden = true; if (ca) ca.innerHTML = ''; return; }
   b.hidden = false;
-  b.textContent = user ? (user.email || 'Account') : 'Sign in';
-  b.title = user ? 'Your account' : 'Sign in to keep your polls on every device';
+  b.classList.toggle('in', !!user);
+  b.innerHTML = user ? `<span class="avatar" aria-hidden="true">${esc((acctName().trim()[0] || '?').toUpperCase())}</span><span class="acctlabel">Your account</span>`
+    : `${ICON.google}<span>Sign in</span>`;
+  b.title = user ? 'Signed in as ' + (user.email || 'you') : 'Sign in to keep your polls on every device';
+  if (f) { f.closest('li').hidden = false; f.textContent = user ? 'Your account' : 'Sign in'; }
+  if (ca) ca.innerHTML = user ? `${ICON.check} Signed in as <b>${esc(user.email || 'you')}</b>. Polls you make are saved to your account, so you can manage them from any device.`
+    : googleOn ? `No account needed. <button type="button" class="linkbtn" data-acct>Sign in</button> if you’d like to manage your polls from any device without an organizer link.` : '';
+  renderPollsNote();
 }
 $('#acctbtn').addEventListener('click', openAccount);
 
+// polls this browser knows a secret for (organizer link or personal link) that aren't linked to this account yet
+const claimedKey = () => 'wyf.claimedIds.' + (user ? user.id : '');
 function claimables() {
-  const all = Object.values(known());
+  // before this list, one flag meant "this browser's polls were added"
+  if (user && store.get('wyf.claimed.' + user.id, false) && !store.get(claimedKey(), null)) store.set(claimedKey(), Object.keys(known()));
+  const done = new Set(user ? store.get(claimedKey(), []) : []);
+  const all = Object.values(known()).filter(k => !done.has(k.id));
   return {
     admin: all.filter(k => k.admin).map(k => ({ id: k.id, token: k.admin })),
     responses: all.filter(k => k.rid && k.token).map(k => ({ id: k.id, rid: k.rid, token: k.token }))
   };
 }
+function claimCount() { const c = claimables(); return new Set([...c.admin, ...c.responses].map(x => x.id)).size; }
 function renderClaimBanner() {
   const box = $('#claimbanner');
   if (!box) return;
-  const c = claimables();
-  const n = new Set([...c.admin, ...c.responses].map(x => x.id)).size;
-  const done = user && store.get('wyf.claimed.' + user.id, false);
-  box.innerHTML = user && n && !done ? `<div class="banner"><p>${plural(n, 'poll')} on this browser ${n === 1 ? 'isn’t' : 'aren’t'} in your account yet.</p><button type="button" class="btn sm primary" data-claim>Add to my account</button></div>` : '';
+  const n = user ? claimCount() : 0;
+  box.innerHTML = n ? `<div class="banner"><p>${plural(n, 'poll')} on this browser ${n === 1 ? 'isn’t' : 'aren’t'} in your account yet.</p><button type="button" class="btn sm primary" data-claim>Add to my account</button></div>` : '';
   const b = $('[data-claim]', box);
-  if (b) b.onclick = claimLocal;
+  if (b) b.onclick = () => claimLocal(false);
 }
-async function claimLocal() {
+// Signing in is how people keep their polls on every device, so the polls this browser already has
+// are added to the account straight away (quietly, unless something was added).
+async function claimLocal(quiet) {
   if (!user) return;
+  const c = claimables(), ids = [...new Set([...c.admin, ...c.responses].map(x => x.id))];
+  if (!ids.length) return;
   try {
-    const r = await rpc('wyf_claim', { p: claimables() });
-    store.set('wyf.claimed.' + user.id, true);
-    toast(r.claimed ? `Added ${plural(r.claimed, 'poll')} to your account.` : 'Those polls are already linked to an account.');
+    const r = await rpc('wyf_claim', { p: c });
+    store.set(claimedKey(), [...new Set(store.get(claimedKey(), []).concat(ids))]);
+    if (r.claimed || !quiet) toast(r.claimed ? `Added ${plural(r.claimed, 'poll')} from this browser to your account.` : 'Those polls are already linked to an account.');
     renderClaimBanner();
     if (S.view === 'event') { S.lastSig = ''; load(true); } else renderMyPolls();
-  } catch (x) { toast(x.message); }
+  } catch (x) { if (!quiet) toast(x.message); renderClaimBanner(); }
 }
 
 async function setUser(u) {
@@ -1869,11 +1970,7 @@ async function setUser(u) {
   if ((user && user.id) === was) return;
   if (user && dlg.open && $('#gsibtn')) { closeDialog(); toast('Signed in as ' + (user.email || 'you') + '.'); }
   if (!user && S.me && !S.me.token) { S.me = null; S.mine = null; }
-  if (user) {
-    const c = claimables();
-    const n = new Set([...c.admin, ...c.responses].map(x => x.id)).size;
-    if (n && !store.get('wyf.claimed.' + user.id, false)) toast(`Add the ${plural(n, 'poll')} on this browser to your account?`, { label: 'Add them', run: claimLocal });
-  }
+  if (user && claimCount()) claimLocal(true);
   if (S.view === 'event' && S.id) { S.lastSig = ''; S.mineMode = ''; load(true); }
   else if (S.view === 'home') renderMyPolls();
 }
@@ -1889,11 +1986,13 @@ function drawAccount() {
   if (!B) return;
   if (user) {
     B.innerHTML = `<p>Signed in as <b>${esc(user.email || '')}</b>. Polls you make or answer while signed in are saved to your account, so you can get back to them on any device. It’s the same account as Signature Studio.</p>
+      ${googleOn ? `<div class="acctopt"><label class="check"><input type="checkbox" data-a="autocal"${autoCal() ? ' checked' : ''}> Check every poll against my Google Calendar</label>
+        <p class="note">Your busy times show as amber stripes on your own grid. Google may ask you to confirm once per visit. Only busy and free times are read, and they stay in this browser.</p></div>` : ''}
       <div class="dlgactions start"><button class="btn" type="button" data-a="signout">Sign out</button></div>
       <div class="dangerzone"><h3>Delete account</h3><p class="note">Deletes your account and everything in it on jackjaillet.com, for good: polls you organize (with everyone’s answers), your own answers, and any Signature Studio signatures and companies.</p>
       ${delAcct ? '<label class="field"><span>Type DELETE to confirm</span><input id="delconfirm" type="text" autocomplete="off"></label><div class="dlgactions start"><button class="btn danger solid" type="button" data-a="delgo">Delete my account</button><button class="btn ghost" type="button" data-a="delno">Cancel</button></div>' : '<div class="dlgactions start"><button class="btn ghost danger" type="button" data-a="del">Delete account…</button></div>'}</div>`;
   } else {
-    B.innerHTML = `<p>Sign in to keep the polls you make and answer on every device. It’s optional: without an account, this browser remembers them.</p>
+    B.innerHTML = `<p>Sign in to keep the polls you make and answer on every device, including the ones this browser already has. You can pick the final time on your polls without an organizer link. It’s optional: without an account, this browser remembers your polls.</p>
       ${googleOn ? '<div id="gsibtn" class="gsiwrap"><span class="note">Loading Google sign-in…</span></div>' : '<p class="note">Sign-in isn’t available right now. Everything still works without it.</p>'}
       <p class="note">Same account as Signature Studio. Google shares your name and email address with this site, nothing else.</p>`;
     mountGoogle();
@@ -1901,6 +2000,7 @@ function drawAccount() {
   B.onclick = async e => {
     const a = e.target.closest('[data-a]');
     if (!a) return;
+    if (a.dataset.a === 'autocal') { store.set('wyf.autocal', a.checked); store.set('wyf.autocal.set', true); return; }
     if (a.dataset.a === 'signout') { await save(); await sb.auth.signOut(); closeDialog(); toast('Signed out. Your polls stay in your account.'); }
     if (a.dataset.a === 'del') { delAcct = true; drawAccount(); $('#delconfirm').focus(); }
     if (a.dataset.a === 'delno') { delAcct = false; drawAccount(); }
@@ -1945,10 +2045,10 @@ async function mountGoogle() {
 
 /* ---------- about ---------- */
 
-$('#aboutbtn').addEventListener('click', () => {
+function openAbout(section) {
   openDialog('About WhenUFree', `
     <p>WhenUFree is a free group scheduling poll made by <a href="/">Jack Jaillet</a>. Make a poll, send the link, and everyone marks when they’re free. It works on any phone, shows each person their own time zone, and never needs an account.</p>
-    <h3>What’s stored</h3>
+    <h3 id="about-privacy">What’s stored</h3>
     <ul class="tips">
       <li>For each poll: its name, description, days and times, and the final time if one is picked.</li>
       <li>For each answer: the name you type, your note, and the times you marked.</li>
@@ -1966,8 +2066,11 @@ $('#aboutbtn').addEventListener('click', () => {
     <h3>Who can see what</h3>
     <p>Anyone with a poll’s link can see the poll and everyone’s names, notes and times, unless the organizer added a poll password. A personal password only stops others from changing <em>your</em> answers.</p>
     <p class="note">Questions? <a href="mailto:contact@jackjaillet.com">contact@jackjaillet.com</a>. Full details in the <a href="/privacy#when-you-free">privacy policy</a>.</p>
-    <div class="dlgactions"><button type="button" class="btn primary" data-done>Got it</button></div>`, b => { b.querySelector('[data-done]').onclick = closeDialog; });
-});
+    <div class="dlgactions"><button type="button" class="btn primary" data-done>Got it</button></div>`, b => {
+    b.querySelector('[data-done]').onclick = closeDialog;
+    if (section === 'privacy') { const h = $('#about-privacy', b); h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
+  });
+}
 
 /* ---------- start ---------- */
 
@@ -1981,6 +2084,7 @@ function start() {
       .then(j => {
         googleOn = !!(j.external && j.external.google);
         renderAccount();
+        if (S.view === 'event' && S.ev) renderOrg();
         const nm = $('#pane-mine input[name=name]'); // add the Google button to the join form, unless someone is already typing in it
         if (googleOn && S.mineMode === 'join' && nm && !nm.value && document.activeElement !== nm) { S.mineMode = ''; renderMine(); }
         if (googleOn && S.mineMode === 'edit' && S.ev) renderMine(true);
