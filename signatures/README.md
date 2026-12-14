@@ -2,7 +2,8 @@
 
 A free, open-source email signature builder for people and teams. Live at **[jackjaillet.com/signatures](https://jackjaillet.com/signatures/)**.
 
-- Design a signature from 19 templates: rows and columns, photos, logos, icons, buttons, borders, brand colors.
+- Design a signature from 27 templates (business, creative, industry, student, nonprofit and personal): rows and columns, photos, logos, icons, buttons, borders, brand colors. Templates use a generic logo placeholder, never a real company's mark.
+- Preview every template with your own details first: name, pronouns, title, company or school, contact details, a brand color and a logo link. They stay in your browser and fill in the signature you start.
 - Make it a team signature: use fields like `{{name}}` and `{{title}}`, then paste your staff list from a spreadsheet.
 - Copy it into Gmail, Outlook, or Apple Mail, or download the HTML.
 - Keep work grouped by company, each with its own brand kit (logo, colors, font).

@@ -247,10 +247,18 @@ function avatarData(initials, bg, fg){
   g.globalAlpha = 1; g.font = '600 64px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials, 150, 156);
   return c.toDataURL('image/jpeg', .9);
 }
+// a generic logo placeholder: a picture icon and YOUR LOGO in a tinted, dashed badge, so no template shows a real company's mark
 function logoData(word, color){
   const c = document.createElement('canvas'); c.width = 520; c.height = 120; const g = c.getContext('2d');
-  g.fillStyle = color; g.beginPath(); g.moveTo(20, 95); g.lineTo(60, 20); g.lineTo(100, 95); g.closePath(); g.fill();
-  g.font = '700 54px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText(word, 120, 62); return c.toDataURL('image/png');
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = color; g.strokeStyle = color;
+  g.globalAlpha = .1; rr(4, 4, 512, 112, 22); g.fill();
+  g.globalAlpha = .5; g.lineWidth = 3; g.setLineDash([10, 8]); rr(4, 4, 512, 112, 22); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 1; g.lineWidth = 7; g.lineJoin = 'round'; rr(36, 26, 82, 68, 12); g.stroke();
+  g.beginPath(); g.arc(96, 46, 8, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(42, 88); g.lineTo(68, 58); g.lineTo(86, 76); g.lineTo(96, 66); g.lineTo(112, 88); g.closePath(); g.fill();
+  g.font = '700 44px Arial, sans-serif'; g.textBaseline = 'middle'; if ('letterSpacing' in g) g.letterSpacing = '5px';
+  g.fillText('YOUR LOGO', 144, 62); return c.toDataURL('image/png');
 }
 function bannerData(t1, t2, bg, fg){
   const c = document.createElement('canvas'); c.width = 1200; c.height = 300; const g = c.getContext('2d');
@@ -259,14 +267,6 @@ function bannerData(t1, t2, bg, fg){
   g.globalAlpha = 1; g.font = '700 64px Arial, sans-serif'; g.textBaseline = 'middle'; g.fillText(t1, 60, 120);
   g.font = '400 36px Arial, sans-serif'; g.fillText(t2, 60, 200); return c.toDataURL('image/jpeg', .88);
 }
-// a block letter beside two lines of text, like a university mark
-function markData(ch, t1, t2, color){
-  const c = document.createElement('canvas'); c.width = 312; c.height = 120; const g = c.getContext('2d');
-  g.fillStyle = color; g.fillRect(0, 0, 120, 120);
-  g.fillStyle = '#ffffff'; g.font = '900 96px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 60, 66);
-  g.fillStyle = color; g.textAlign = 'left'; g.font = '700 46px Arial, sans-serif'; g.fillText(t1, 136, 40);
-  g.font = '400 34px Arial, sans-serif'; g.fillText(t2, 136, 90); return c.toDataURL('image/png');
-}
 // sample art is drawn once per look and reused
 const ARTC = {};
 const memo = (k, f) => ARTC[k] || (ARTC[k] = f());
@@ -274,7 +274,8 @@ const avatar = (ini, bg, fg) => memo('a' + ini + bg, () => avatarData(ini, bg, f
 const logo = (w, c) => memo('l' + w + c, () => logoData(w, c));
 const banner = (t1, t2, bg, fg) => memo('b' + t1 + bg, () => bannerData(t1, t2, bg, fg));
 let samplePeople = []; // filled by presets(); the fictional people withMe() swaps out
-const mark = (ch, t1, t2, c) => memo('m' + ch + t1 + t2 + c, () => markData(ch, t1, t2, c));
+// older saves may still hold a school-mark key ("m|..."); it shows the same generic logo placeholder now
+const mark = (ch, t1, t2, c) => logo('LOGO', c);
 function presets(){
   // sample people are fictional; 555-01xx numbers are reserved for fiction
   const who = o => Object.assign({ phone:'(503) 555-0148', city:'Portland, OR' }, o);
@@ -292,19 +293,25 @@ function presets(){
   const fine = (text, p) => [mk('divider', { pt:4, pb:8 }), T('Disclaimer', text, Object.assign({ size:10, color:'#98a2b3' }, p))];
   const btn = (text, icon, link, color, p) => mk('button', Object.assign({ text, icon, link, bg:color, borderColor:color, size:12, padY:7, pb:0 }, p));
 
-  const mo = who({ name:'Marisol Okafor', email:'marisol@fernhill.studio', web:'fernhill.studio' });
+  // co: the company or school a sample person's text names, swapped for yours by withMe()
+  const mo = who({ name:'Marisol Okafor', email:'marisol@fernhill.studio', web:'fernhill.studio', co:'Fernhill Studio' });
   const th = who({ name:'Theo Lindqvist', email:'hello@theolindqvist.design', web:'theolindqvist.design', phone:'(206) 555-0193', city:'Seattle, WA' });
-  const ab = who({ name:'Dr. Amara Bello', email:'abello@brightwaterclinic.org', web:'brightwaterclinic.org', phone:'(312) 555-0127', city:'Chicago, IL' });
-  const df = who({ name:'Daniel Ferreira', email:'daniel@harborvine.realty', web:'harborvine.realty', phone:'(619) 555-0162', city:'San Diego, CA' });
-  const kw = who({ name:'Kenji Watanabe', email:'kenji@tidepool.dev', web:'tidepool.dev', phone:'(415) 555-0110', city:'San Francisco, CA' });
-  const pn = who({ name:'Priya Natarajan', email:'pnatarajan@westbrook.edu', web:'linkedin.com/in/priyanatarajan' });
-  const rh = who({ name:'Rachel Hart', email:'rhart@callowayhart.law', web:'callowayhart.law', phone:'(212) 555-0139', city:'New York, NY' });
-  const lb = who({ name:'Luis Becerra', email:'luis@riverbendfoodshare.org', web:'riverbendfoodshare.org', phone:'(512) 555-0186', city:'Austin, TX' });
+  const ab = who({ name:'Dr. Amara Bello', email:'abello@brightwaterclinic.org', web:'brightwaterclinic.org', phone:'(312) 555-0127', city:'Chicago, IL', co:'Brightwater Family Clinic' });
+  const df = who({ name:'Daniel Ferreira', email:'daniel@harborvine.realty', web:'harborvine.realty', phone:'(619) 555-0162', city:'San Diego, CA', co:'Harbor & Vine Realty' });
+  const kw = who({ name:'Kenji Watanabe', email:'kenji@tidepool.dev', web:'tidepool.dev', phone:'(415) 555-0110', city:'San Francisco, CA', co:'Tidepool' });
+  const pn = who({ name:'Priya Natarajan', email:'pnatarajan@westbrook.edu', web:'linkedin.com/in/priyanatarajan', co:'Westbrook University' });
+  const rh = who({ name:'Rachel Hart', email:'rhart@callowayhart.law', web:'callowayhart.law', phone:'(212) 555-0139', city:'New York, NY', co:'Calloway Hart LLP' });
+  const lb = who({ name:'Luis Becerra', email:'luis@riverbendfoodshare.org', web:'riverbendfoodshare.org', phone:'(512) 555-0186', city:'Austin, TX', co:'Riverbend Food Share' });
   const nj = who({ name:'Nadia Jamal', email:'nadia@thelongcommute.fm', web:'thelongcommute.fm' });
-  const ow = who({ name:'Oliver Wren', email:'oliver.wren@meridianfreight.com', web:'meridianfreight.com', phone:'(404) 555-0108', city:'Atlanta, GA' });
+  const ow = who({ name:'Oliver Wren', email:'oliver.wren@meridianfreight.com', web:'meridianfreight.com', phone:'(404) 555-0108', city:'Atlanta, GA', co:'Meridian Freight' });
   const ac = who({ name:'Avery Collins', email:'hello@averycollins.photo', web:'averycollins.photo', phone:'+1 978 555 0144', city:'Fitchburg, MA' });
-  const mb = who({ name:'Maya Brennan', email:'mbrennan@umass.edu', web:'linkedin.com/in/mayabrennan', phone:'(413) 555-0172', city:'Amherst, MA' });
-  samplePeople = [mo, th, ab, df, kw, pn, rh, lb, nj, ow, mb];
+  const mb = who({ name:'Maya Brennan', email:'mbrennan@ashgrove.edu', web:'linkedin.com/in/mayabrennan', phone:'(802) 555-0172', city:'Burlington, VT', co:'Ashgrove University' });
+  const ek = who({ name:'Elena Kovacs', email:'ekovacs@ashgrove.edu', web:'hayeslab.ashgrove.edu', phone:'(802) 555-0124', city:'Burlington, VT', co:'Ashgrove University' });
+  const sa = who({ name:'Samir Aziz', email:'robotics@westbrook.edu', web:'westbrookrobotics.org', phone:'(617) 555-0157', city:'Boston, MA' });
+  const jr = who({ name:'Jordan Reyes', email:'jreyes@westbrook.edu', web:'jordanreyes.me', phone:'(617) 555-0115', city:'Boston, MA', co:'Westbrook University' });
+  const gt = who({ name:'Grace Thompson', email:'grace@harborlightliteracy.org', web:'harborlightliteracy.org', phone:'(207) 555-0131', city:'Portland, ME', co:'Harbor Light Literacy' });
+  const ds = who({ name:'Darnell Simmons', email:'darnell@greenwaytrust.org', web:'greenwaytrust.org', phone:'(303) 555-0154', city:'Denver, CO', co:'Greenway Land Trust' });
+  samplePeople = [mo, th, ab, df, kw, pn, rh, lb, nj, ow, ac, mb, ek, sa, jr, gt, ds];
 
   return [
     /* ---------- Business ---------- */
@@ -316,13 +323,13 @@ function presets(){
       mkRow([fine('This message may contain confidential information intended only for the recipient.')], { pt:14 })
     ])},
     { key:'corporate', cat:'Business', name:'Corporate logo bar', state:newState('Corporate logo bar', { font:FONTS[10][0], palette:['#0b3d91','#1d2433','#5b6470','#e7eefb','#f2f4f7'] }, [
-      mkRow([[mk('image', { label:'Logo', sample:'l|MERIDIAN|#0b3d91', width:150, pb:0 })],
+      mkRow([[mk('image', { label:'Logo', sample:'l|LOGO|#0b3d91', width:150, pb:0 })],
              [T('Name', ow.name, { size:17, weight:700, color:'#1d2433', pb:1 }), T('Title', 'Director of Operations', { size:13, color:'#5b6470', pb:8 }),
               mk('contact', { items:contacts(ow, 2), layout:'inline', size:12, iconSize:11, iconColor:'#0b3d91', pb:0 })]], { divW:1, divC:'#c9d3e6', gap:24 }),
       mkRow([mkCol([T('Tagline', 'Freight that shows up on time.   [meridianfreight.com](https://meridianfreight.com)', { size:12, color:'#ffffff', weight:600 })], { bgOn:true, bg:'#0b3d91', pad:10, radius:6 })], { pt:14, full:true })
     ])},
     { key:'three', cat:'Business', name:'Three columns', state:newState('Three columns', {}, [
-      mkRow([[mk('image', { label:'Logo', sample:'l|FERNHILL|#1f2328', width:130, pb:0 })],
+      mkRow([[mk('image', { label:'Logo', sample:'l|LOGO|#2453e6', width:130, pb:0 })],
              [T('Name', mo.name, { size:17, weight:700, pb:2 }), T('Title', 'Program Coordinator', { size:13, color:'#5b6470', pb:8 }), mk('contact', { items:contacts(mo, 2), size:12, iconSize:11, pb:0 })],
              [mk('social', { items:socials(), size:12, pb:10, align:'center' }), btn('Schedule', I('far','calendar'), 'https://calendly.com', '#2453e6', { padX:12, align:'center', radius:20 })]],
         { divW:1, divC:'#d0d5dd', gap:22 })
@@ -400,37 +407,89 @@ function presets(){
               mk('contact', { items:plain(contacts(rh, 4)), size:12, gap:2, pb:6 })]]),
       mkRow([fine('CONFIDENTIALITY NOTICE: This message and any attachments may contain attorney-client privileged information. If you are not the intended recipient, do not read, copy or forward it; please notify the sender and delete it.', { lh:1.45 })], { pt:8 })
     ])},
-    { key:'nonprofit', cat:'Industry', name:'Nonprofit', state:newState('Nonprofit', { palette:['#c2410c','#2b1d16','#6b5d55','#ffedd5','#faf6f3'] }, [
-      mkRow([[mk('image', { label:'Logo', sample:'l|RIVERBEND|#c2410c', width:140, pb:8 }),
+    { key:'nonprofit', cat:'Nonprofit', name:'Nonprofit', state:newState('Nonprofit', { palette:['#c2410c','#2b1d16','#6b5d55','#ffedd5','#faf6f3'] }, [
+      mkRow([[mk('image', { label:'Logo', sample:'l|LOGO|#c2410c', width:140, pb:8 }),
               T('Name', lb.name, { size:16, weight:700, color:'#2b1d16', pb:1, tag:'he/him', tagPos:'after' }), T('Title', 'Volunteer Coordinator, Riverbend Food Share', { size:13, color:'#6b5d55', pb:8 }),
               mk('contact', { items:contacts(lb, 3), layout:'inline', size:12, iconSize:11, iconColor:'#c2410c', pb:12 }),
               btn('Donate', I('fas','heart'), 'https://' + lb.web + '/give', '#c2410c', { radius:6 }),
               btn('Volunteer', I('fas','hand-holding-heart'), 'https://' + lb.web + '/volunteer', '#ffffff', { inline:true, color:'#c2410c', borderColor:'#c2410c', borderW:1, radius:6 })]])
     ])},
 
-    /* ---------- Personal ---------- */
-    { key:'student', cat:'Personal', name:'Student', state:newState('Student', { palette:['#1d4ed8','#172033','#5b6475','#e1e9fd','#f3f5f9'] }, [
+    /* ---------- Student ---------- */
+    { key:'student', cat:'Student', name:'Student', state:newState('Student', { palette:['#1d4ed8','#172033','#5b6475','#e1e9fd','#f3f5f9'] }, [
       mkRow([[T('Name', pn.name, { size:16, weight:700, color:'#172033', pb:1, tag:'she/her', tagPos:'after' }),
               T('Title', 'B.S. Computer Science, Class of 2027', { size:13, color:'#5b6475' }),
               T('School', 'Westbrook University', { size:13, weight:600, color:'#1d4ed8', pb:8 }),
               mk('contact', { items:[{ icon:I('fas','envelope'), text:pn.email, link:'mailto:' + pn.email }, { icon:I('fab','linkedin'), text:pn.web, link:'https://' + pn.web }], size:12, iconSize:11, iconColor:'#1d4ed8', pb:0 })]])
     ])},
-    // UMass Amherst maroon: ringed headshot over the university mark, a thin rule, then name with LinkedIn, school, pronouns, contact
-    { key:'umass', cat:'Personal', name:'UMass Amherst', state:newState('UMass Amherst', { font:FONTS[0][0], color:'#1a1a1a', link:'#881c1c', palette:['#881c1c','#1a1a1a','#5c5c5c','#f4e6e6','#f7f4f4'] }, [
+    // a university look: ringed headshot over the school logo, a thin rule, then name with LinkedIn, school, degree, pronouns, contact
+    { key:'education', cat:'Student', name:'Education', state:newState('Education', { font:FONTS[0][0], color:'#1a1a1a', link:'#881c1c', palette:['#881c1c','#1a1a1a','#5c5c5c','#f4e6e6','#f7f4f4'] }, [
       mkRow([[photo(mb, 'MB', '#f4e6e6', '#881c1c', { width:110, borderW:3, borderColor:'#881c1c', align:'center', pb:8 }),
-              mk('image', { label:'Logo', sample:'m|M|UMASS|AMHERST|#881c1c', width:96, align:'center', alt:'UMass Amherst', pb:0 })],
+              mk('image', { label:'Logo', sample:'l|LOGO|#881c1c', width:120, align:'center', alt:'School logo', pb:0 })],
              [T('Name', mb.name, { size:20, weight:700, color:'#881c1c', pb:2 }),
               mk('social', { items:[{ icon:I('fab','linkedin'), link:'https://' + mb.web }], inline:true, gapL:8, shape:'none', color:'#0a66c2', size:20, pad:0, pb:2 }),
-              T('School', 'Isenberg School of Management', { size:14, color:'#5c5c5c', pb:1 }),
-              T('Degree', 'BBA, 2030', { size:14, color:'#5c5c5c', pb:2 }),
+              T('School', mb.co, { size:14, color:'#5c5c5c', pb:1 }),
+              T('Degree', 'B.B.A. Management, Class of 2030', { size:14, color:'#5c5c5c', pb:2 }),
               T('Pronouns', '(She/Her/Hers)', { size:13, italic:true, color:'#8c8c8c', pb:10 }),
               mk('contact', { items:contacts(mb, 2).reverse(), size:13, iconSize:18, iconColor:'#881c1c', gap:6, pb:0 })]],
         { divW:1, divC:'#555555', gap:20, valign:'middle' })
     ])},
+    { key:'research', cat:'Student', name:'Graduate researcher', state:newState('Graduate researcher', { font:FONTS[5][0], color:'#1f2430', link:'#3730a3', palette:['#3730a3','#1f2430','#5d6475','#e8e7fb','#f5f5fa'] }, [
+      mkRow([[T('Name', ek.name, { size:20, weight:700, color:'#1f2430', pb:1, tag:'she/her', tagPos:'after', tagColor:'#3730a3' }),
+              T('Title', 'Ph.D. Candidate, Molecular Biology', { size:13, weight:600, color:'#3730a3', pb:1 }),
+              T('Lab', 'Hayes Lab, ' + ek.co, { size:13, italic:true, color:'#5d6475', pb:10 }),
+              mk('divider', { width:48, thickness:2, color:'#3730a3', pb:10 }),
+              mk('contact', { items:[{ icon:I('fas','envelope'), text:ek.email, link:'mailto:' + ek.email }, { icon:I('fas','flask'), text:ek.web, link:'https://' + ek.web }], size:12, iconSize:11, iconColor:'#3730a3', pb:10 }),
+              mk('social', { items:[{ icon:I('fab','google-scholar'), link:'https://scholar.google.com' }, { icon:I('fab','orcid'), link:'https://orcid.org' }, { icon:I('fab','linkedin-in'), link:'https://linkedin.com' }], shape:'circle', bg:'#e8e7fb', color:'#3730a3', size:12, pad:7, pb:0 })]])
+    ])},
+    { key:'club', cat:'Student', name:'Club president', state:newState('Club president', { font:FONTS[4][0], palette:['#0f766e','#132a28','#55706c','#d9f2ee','#f2f8f7'] }, [
+      mkRow([[mk('image', { label:'Logo', sample:'l|LOGO|#0f766e', width:120, pb:0 })],
+             [T('Name', sa.name, { size:17, weight:700, color:'#132a28', pb:1, tag:'he/him', tagPos:'after', tagColor:'#0f766e' }),
+              T('Title', 'President, Westbrook Robotics Club', { size:13, color:'#55706c', pb:8 }),
+              mk('contact', { items:[{ icon:I('fas','envelope'), text:sa.email, link:'mailto:' + sa.email }, { icon:I('fas','globe'), text:sa.web, link:'https://' + sa.web }], layout:'inline', size:12, iconSize:11, iconColor:'#0f766e', pb:10 }),
+              mk('social', { items:socials('instagram','discord','linkedin-in'), shape:'rounded', bg:'#d9f2ee', color:'#0f766e', size:12, pad:7, pb:0 })]], { divW:2, divC:'#0f766e', gap:20 }),
+      mkRow([mkCol([T('Event', '**Build night**, Thursdays at 7 PM in the Maker Lab. Everyone is welcome.', { size:12, color:'#0f766e' })], { bgOn:true, bg:'#d9f2ee', pad:10, radius:8 })], { pt:12, full:true })
+    ])},
+    { key:'jobseeker', cat:'Student', name:'Internship search', state:newState('Internship search', { palette:['#be123c','#1f1a1c','#66595e','#ffe4e9','#faf5f6'] }, [
+      mkRow([[photo(jr, 'JR', '#ffe4e9', '#be123c', { width:84, pb:0 })],
+             [T('Name', jr.name, { size:18, weight:700, color:'#1f1a1c', pb:1, tag:'they/them', tagPos:'after', tagColor:'#be123c' }),
+              T('Title', 'Marketing & Data Analytics, Class of 2027', { size:13, color:'#66595e', pb:1 }),
+              T('School', jr.co, { size:13, weight:600, color:'#be123c', pb:8 }),
+              mk('contact', { items:contacts(jr, 2), layout:'inline', size:12, iconSize:11, iconColor:'#be123c', pb:0 })]], { gap:16 }),
+      mkRow([[T('Status', 'Open to summer 2027 internships in brand strategy and analytics.', { size:12, italic:true, color:'#66595e', pb:8 }),
+              btn('View my résumé', I('fas','file-lines'), 'https://' + jr.web + '/resume', '#be123c', { radius:6 }),
+              btn('Portfolio', I('fas','arrow-up-right-from-square'), 'https://' + jr.web, '#ffffff', { iconPos:'right', inline:true, gapL:8, color:'#be123c', borderColor:'#be123c', borderW:1, radius:6 })]], { pt:12 })
+    ])},
+
+    /* ---------- Nonprofit ---------- */
+    { key:'director', cat:'Nonprofit', name:'Executive director', state:newState('Executive director', { font:FONTS[5][0], color:'#1e2a2f', link:'#1d4f5c', palette:['#1d4f5c','#1e2a2f','#5f6f74','#e3eff1','#f4f7f8'] }, [
+      mkRow([[mk('image', { label:'Logo', sample:'l|LOGO|#1d4f5c', width:140, pb:0 })],
+             [T('Name', gt.name, { size:20, color:'#1e2a2f', pb:1 }), T('Title', '*Executive Director*', { size:14, color:'#1d4f5c', pb:6 }),
+              T('Company', gt.co.toUpperCase(), { size:11, weight:700, spacing:2, color:'#5f6f74', pb:8 }),
+              T('Details', `${gt.phone}   |   [${gt.web}](https://${gt.web})`, { size:12, color:'#5f6f74' })]], { divW:1, divC:'#c5d6da', gap:22 }),
+      mkRow([[T('Mission', 'Helping every child read by third grade. [See our 2026 impact report](https://harborlightliteracy.org/impact)', { size:12, italic:true, color:'#1d4f5c' })]], { pt:12 })
+    ])},
+    { key:'outreach', cat:'Nonprofit', name:'Volunteer & outreach', state:newState('Volunteer & outreach', { font:FONTS[4][0], palette:['#3f6212','#1c2414','#5f6b52','#ecf5d9','#f6f8f2'] }, [
+      mkRow([[photo(ds, 'DS', '#ecf5d9', '#3f6212', { width:80, shape:'rounded', radius:16, pb:0 })],
+             [T('Name', ds.name, { size:17, weight:700, color:'#1c2414', pb:1, tag:'he/him', tagPos:'after', tagColor:'#3f6212' }), T('Title', 'Community Outreach Manager, ' + ds.co, { size:13, color:'#5f6b52', pb:8 }),
+              mk('contact', { items:contacts(ds, 3), size:12, iconSize:11, iconColor:'#3f6212', pb:10 }),
+              mk('social', { items:socials('instagram','facebook','youtube'), shape:'circle', bg:'#3f6212', size:11, pad:6, pb:0 })]], { gap:18 }),
+      mkRow([mkCol([T('Campaign', '**Trail Day, April 18.** 400 volunteers, 12 miles of trail. [Sign up to help](https://greenwaytrust.org/trailday)', { size:12, color:'#1c2414' })], { bgOn:true, bg:'#ecf5d9', pad:12, radius:10 })], { pt:14, full:true })
+    ])},
+    { key:'mission', cat:'Nonprofit', name:'Mission & donate', state:newState('Mission & donate', { palette:['#7c2d12','#2a1a12','#6b5a50','#fbe7d9','#fbf7f4'] }, [
+      mkRow([[T('Name', lb.name, { size:17, weight:700, color:'#2a1a12', pb:1 }), T('Title', 'Development Director, ' + lb.co, { size:13, color:'#6b5a50', pb:8 }),
+              mk('contact', { items:contacts(lb, 3), size:12, iconSize:11, iconColor:'#7c2d12', pb:0 })],
+             [mk('image', { label:'Logo', sample:'l|LOGO|#7c2d12', width:130, align:'center', pb:0 })]], { gap:22, divW:1, divC:'#e7d3c5' }),
+      mkRow([mkCol([T('Impact', '**Every $1 provides 3 meals** for neighbors in need.', { size:13, color:'#ffffff', pb:8 }),
+              btn('Give today', I('fas','hand-holding-heart'), 'https://' + lb.web + '/give', '#ffffff', { color:'#7c2d12', radius:20, padX:16 })], { bgOn:true, bg:'#7c2d12', pad:14, radius:10 })], { pt:14, full:true }),
+      mkRow([fine(lb.co + ' is a 501(c)(3) nonprofit. Gifts are tax-deductible as allowed by law.')], { pt:10 })
+    ])},
+
+    /* ---------- Personal ---------- */
     // Jack's own signature layout: photo and logo, a navy rule, then two buttons underneath
     { key:'profilebtns', cat:'Personal', name:'Profile with buttons', state:newState('Profile with buttons', { font:FONTS[0][0], color:'#333333', link:'#1a5fc1', palette:['#26355e','#333333','#8c8c8c','#e6e9f2','#f5f6fa'] }, [
       mkRow([[photo(ac, 'AC', '#e6e9f2', '#26355e', { width:120, borderW:2, borderColor:'#26355e', align:'center', pb:10 }),
-              mk('image', { label:'Logo', sample:'l|COLLINS|#26355e', width:110, align:'center', alt:'Avery Collins Photography', pb:0 })],
+              mk('image', { label:'Logo', sample:'l|LOGO|#26355e', width:120, align:'center', alt:'Logo', pb:0 })],
              [T('Name', ac.name, { size:20, weight:700, color:'#26355e', pb:4 }),
               mk('social', { items:[{ icon:I('fab','linkedin'), link:'https://linkedin.com/in/averycollins' }], inline:true, gapL:12, shape:'none', color:'#3b78c4', size:22, pad:0, pb:4 }),
               T('Title', 'Photographer', { size:14, color:'#444444', pb:1 }),
@@ -448,14 +507,14 @@ function presets(){
       mkRow([[T('Availability', `Booking projects for spring. [Reply to this email](mailto:${th.email}) to start.`, { size:12, color:'#15803d', weight:600 })]], { pt:10 })
     ])},
     { key:'card', cat:'Personal', name:'Bold card', state:newState('Bold card', { bgOn:true, bg:'#f5f7ff', pad:20, bw:3, bc:'#2453e6', br:12, sides:{ t:false, r:false, b:false, l:true } }, [
-      mkRow([[mk('image', { label:'Logo', sample:'l|FERNHILL|#1f2328', width:150, pb:12 }),
+      mkRow([[mk('image', { label:'Logo', sample:'l|LOGO|#2453e6', width:150, pb:12 }),
               T('Name', 'MARISOL OKAFOR', { size:15, weight:700, spacing:1.5 }), T('Title', 'Program Coordinator', { size:13, color:'#5b6470', pb:12 }),
               btn('Book a call', I('fas','phone'), 'tel:5035550148', '#2453e6', { radius:20, size:13, padY:9, padX:16 }),
               btn('Portfolio', I('fas','arrow-up-right-from-square'), 'https://fernhill.studio', '#ffffff', { iconPos:'right', inline:true, color:'#2453e6', borderColor:'#2453e6', borderW:1, radius:20, size:13, padY:9, padX:16 })]])
     ])}
   ];
 }
-const PRESET_CATS = ['All', 'Business', 'Creative', 'Industry', 'Personal'];
+const PRESET_CATS = ['All', 'Business', 'Creative', 'Industry', 'Student', 'Nonprofit', 'Personal'];
 
 /* ---------- rendering (email-safe tables, inline styles) ---------- */
 let P = null; // active person's field values while rendering
@@ -3100,14 +3159,14 @@ function renderHome(){
       <div class="field"><span>Signatures</span><div class="row" style="display:flex;gap:6px;flex-wrap:wrap">${co.sh ? '' : `<button class="btn sm primary" data-a="co-applyall" type="button"${count(co.id) ? '' : ' disabled'}>Update all ${count(co.id)} with this brand</button>`}<button class="btn sm" data-a="co-done" type="button">Done</button></div></div>
     </div>` : '';
   const head = co ? `<div class="cohead">${co.logoUrl ? `<img class="logo" src="${esc(co.logoUrl)}" alt="${esc(co.name)} logo" referrerpolicy="no-referrer">` : ''}
-      <div class="grow"><h1>${esc(co.name)}</h1><div style="display:flex;gap:4px;align-items:center;margin-top:6px">${swatches(co.palette)}<span class="note" style="margin-left:6px">${esc((FONTS.find(f => f[0] === co.font) || ['', ''])[1])}</span></div></div>
+      <div class="grow"><h2>${esc(co.name)}</h2><div style="display:flex;gap:4px;align-items:center;margin-top:6px">${swatches(co.palette)}<span class="note" style="margin-left:6px">${esc((FONTS.find(f => f[0] === co.font) || ['', ''])[1])}</span></div></div>
       ${co.sh ? `${co.sh.perms.edit_brand ? `<button class="btn" data-a="co-brand" type="button">${brandOpen ? 'Close brand kit' : 'Edit brand kit'}</button>` : ''}<button class="btn ghost" data-a="co-leave" type="button">${coDelArm === co.id ? 'Confirm: leave' : 'Leave'}</button></div>
       <p class="note">Shared with you by <b>${esc(co.sh.ownerEmail)}</b>. ${permWords(co.sh.perms)}. Only they can add or delete signatures here.</p>`
       : `<button class="btn" data-a="co-share" type="button">${shareOpen ? 'Close sharing' : 'Share'}</button>
       <button class="btn" data-a="co-brand" type="button">${brandOpen ? 'Close brand kit' : 'Edit brand kit'}</button>
       <button class="${coDelArm === co.id ? 'btn danger' : 'btn ghost'}" data-a="co-del" type="button">${coDelArm === co.id ? `Confirm: delete ${esc(co.name)}` : 'Delete company'}</button></div>
       ${coDelArm === co.id ? `<p class="note">Its ${count(co.id)} signature${count(co.id) === 1 ? '' : 's'} will be kept under "No company"${(members[co.id] || []).length ? ', and the people it\'s shared with lose access' : ''}.</p>` : ''}${shareOpen ? sharePanel(co) : ''}`}${brandKit}`
-    : `<div class="cohead"><div class="grow"><h1>All signatures</h1></div></div>`;
+    : `<div class="cohead"><div class="grow"><h2>All signatures</h2></div></div>`;
 
   let body;
   if (!libReady) body = `<div class="empty">Loading your library…</div>`;
@@ -3136,12 +3195,18 @@ function wireBrandKit(co){
 }
 
 /* "Preview with your details": the templates' fictional people swapped for the visitor's own
-   name, title, email, phone and website, kept in this browser only */
-const ME_KEY = 'sigstudio.me', ME_FIELDS = [['name','Name'],['pronouns','Pronouns'],['title','Job title'],['email','Email'],['phone','Phone'],['web','Website']];
+   name, title, company, email, phone and website, plus a brand color and a logo link, kept in this browser only */
+const ME_KEY = 'sigstudio.me', ME_FIELDS = [['name','Name'],['pronouns','Pronouns'],['title','Job title'],['company','Company or school'],['email','Email'],['phone','Phone'],['web','Website']];
+const ME_AC = { name:'name', pronouns:'off', title:'organization-title', company:'organization', email:'email', phone:'tel', web:'url' };
 const myDetails = () => store.get(ME_KEY) || {};
+const meColor = me => /^#[0-9a-f]{6}$/i.test(me.color || '') ? me.color.toLowerCase() : '';
+const meLogo = me => /^https:\/\/[^\s"'<>]+$/i.test((me.logo || '').trim()) ? me.logo.trim() : '';
+const hasMe = me => ME_FIELDS.some(([k]) => (me[k] || '').trim()) || !!meColor(me) || !!meLogo(me);
+// a hex color mixed toward another, t from 0 (a) to 1 (b)
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const initialsOf = n => n.replace(/^(dr|mr|mrs|ms|mx)\.?\s+/i, '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 function withMe(st, me){
-  if (!ME_FIELDS.some(([k]) => (me[k] || '').trim())) return st;
+  if (!hasMe(me)) return st;
   // text is swapped inside the saved JSON, so names in bold, links (mailto:, tel:) and labels all follow
   const q = v => JSON.stringify(v).slice(1, -1), digits = v => (v || '').replace(/[^\d+]/g, '');
   let s = JSON.stringify(st);
@@ -3149,6 +3214,7 @@ function withMe(st, me){
   samplePeople.forEach(w => {
     swap(w.email, me.email); swap(w.name.toUpperCase(), (me.name || '').toUpperCase()); swap(w.name, me.name);
     swap(w.phone, me.phone); swap(digits(w.phone), digits(me.phone));
+    if (w.co){ swap(w.co, me.company); swap(w.co.toUpperCase(), (me.company || '').toUpperCase()); }
     if (!/linkedin\.com/.test(w.web)) swap(w.web, me.web); // a LinkedIn link stays on its LinkedIn icon
   });
   if ((me.name || '').trim()) s = s.replace(/"a\|[^|"]*\|/g, '"a|' + q(initialsOf(me.name.trim())) + '|');
@@ -3160,7 +3226,50 @@ function withMe(st, me){
     if (pro && b.tag) b.tag = pro;
     if (pro && b.label === 'Pronouns') b.text = `(${pro})`;
   })));
+  // a company's own brand kit wins over your color and logo
+  if (st.companyId) return st;
+  const col = meColor(me), lg = meLogo(me), blocks = st.rows.flatMap(r => r.cols.flatMap(c => c.blocks));
+  if (col){
+    const pal = st.style.palette.slice(); pal[0] = col; pal[3] = mixHex(col, '#ffffff', .86);
+    applyPaletteIn(st, pal);
+    // the sample pictures are drawn from keys that carry their colors
+    blocks.forEach(b => { if (b.type !== 'image' || !b.sample) return; const k = b.sample.split('|');
+      if (k[0] === 'l' || k[0] === 'm') b.sample = 'l|LOGO|' + col;
+      else if (k[0] === 'a') b.sample = ['a', k[1], pal[3], col].join('|');
+      else if (k[0] === 'b') b.sample = ['b', k[1], k[2], col, k[4]].join('|'); });
+  }
+  if (lg) blocks.forEach(b => { if (b.type === 'image' && /logo/i.test(b.label)){ b.url = lg; b.sample = ''; b.orig = ''; b.crop = { aspect:'orig', zoom:1, x:50, y:50 }; b.alt = ((me.company || '').trim() || 'Company') + ' logo'; } });
   return st;
+}
+// the details form, in the New signature window and on the empty home screen
+let meLogoOpen = false, meT;
+function meFormHTML(){
+  const me = myDetails(), col = meColor(me), lg = meLogo(me), open = meLogoOpen || !!(me.logo || '').trim();
+  return `<summary>Preview with your details</summary>
+    <div class="mefields">${ME_FIELDS.map(([k, l]) => `<label><span>${l}</span><input type="${k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'}" data-me="${k}" value="${esc(me[k] || '')}" autocomplete="${ME_AC[k]}"></label>`).join('')}
+      <div class="metools"><span>Brand</span><div class="metbtns">
+        <label class="btn sm mecolor${col ? ' on' : ''}" title="Choose a brand color"><input type="color" data-me="color" value="${esc(col || '#2453e6')}" aria-label="Brand color"><span class="mesw${col ? '' : ' none'}"${col ? ` style="background:${esc(col)}"` : ''}></span><span class="metxt">${col ? 'Color' : 'Pick a color'}</span></label>
+        <button type="button" class="btn sm${lg ? ' on' : ''}" data-me-act="logo" aria-expanded="${open}">${G('far','image')}<span class="metxt">${lg ? 'Logo added' : 'Add a logo'}</span></button>
+      </div></div>
+    </div>
+    <div class="melogo"${open ? '' : ' hidden'}><label><span>Logo link <i>(an https:// link to a PNG or JPG)</i></span><input type="url" data-me="logo" value="${esc(me.logo || '')}" placeholder="https://…/logo.png" autocomplete="off"></label>${linkHelp('How do I get a logo link?')}</div>
+    <p class="note mefoot">Saved only in this browser. Every template fills in with these, and so does the signature you start.${hasMe(me) ? ' <button type="button" class="linkbtn" data-me-act="clear">Clear my details</button>' : ''}</p>`;
+}
+// saved as you type; the previews redraw a moment after you stop
+function meInput(e, redraw){
+  const k = e.target.dataset.me; if (!k) return;
+  const me = myDetails(); me[k] = e.target.value; store.set(ME_KEY, me);
+  const box = e.target.closest('details');
+  if (k === 'color'){ const l = e.target.closest('.mecolor'), sw = l.querySelector('.mesw'); l.classList.add('on'); sw.classList.remove('none'); sw.style.background = e.target.value; l.querySelector('.metxt').textContent = 'Color'; }
+  if (k === 'logo'){ const b = box.querySelector('[data-me-act="logo"]'), ok = !!meLogo(me); b.classList.toggle('on', ok); b.querySelector('.metxt').textContent = ok ? 'Logo added' : 'Add a logo'; }
+  clearTimeout(meT); meT = setTimeout(redraw, k === 'color' ? 150 : 250);
+}
+function meClick(e, redraw){
+  const a = e.target.closest('[data-me-act]'); if (!a) return false;
+  const box = a.closest('details');
+  if (a.dataset.meAct === 'logo'){ const m = box.querySelector('.melogo'); m.hidden = !m.hidden; meLogoOpen = !m.hidden; a.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.querySelector('input').focus(); }
+  if (a.dataset.meAct === 'clear'){ store.set(ME_KEY, {}); meLogoOpen = false; box.innerHTML = meFormHTML(); redraw(); toast('Cleared your details.'); }
+  return true;
 }
 
 /* templates: a gallery used on the empty home screen and in the New signature dialog */
@@ -3170,26 +3279,26 @@ function templateGallery(where, co){
   if (!presetCache){ presetCache = presets(); presetCache.forEach(p => p.thumb = thumbOf(migrate(p.state))); }
   const shown = presetCache.filter(p => tplCat === 'All' || p.cat === tplCat);
   // previews wear the picked company's brand kit and your details, just as createFrom will start them
-  const me = myDetails(), mine = co && !co.sh, personal = ME_FIELDS.some(([k]) => (me[k] || '').trim());
+  const me = myDetails(), mine = co && !co.sh, personal = hasMe(me);
   const brand = mine || personal ? p => { const st = migrate(p.state); if (mine) applyBrandIn(st, co); return thumbOf(withMe(st, me)); } : p => p.thumb;
   const cats = `<div class="seg" role="group" aria-label="Template category">${PRESET_CATS.map(c => `<button type="button" data-cat="${c}" aria-pressed="${c === tplCat}">${c}</button>`).join('')}</div>`;
   const grid = `<div class="tgrid">${shown.map(p => `<button type="button" class="pcard" data-preset="${p.key}" title="Start from ${esc(p.name)}"><div class="pv" inert aria-hidden="true"><div>${brand(p)}</div></div><div class="pn">${esc(p.name)}</div></button>`).join('')}</div>`;
-  return where === 'home' ? `${cats}${grid}<div><button class="btn sm" data-a="blank" type="button">Start blank</button></div>` : grid;
+  return where === 'home' ? `<details class="mebox" id="homeme" open>${meFormHTML()}</details>${cats}<div id="hometgrid">${grid}</div><div><button class="btn sm" data-a="blank" type="button">Start blank</button></div>` : grid;
+}
+function drawHomeGrid(){
+  const g = $('#hometgrid'); if (!g) return;
+  g.innerHTML = templateGallery('grid', coById(libCo));
+  wireRemoteImages(g); fitThumbs(g);
 }
 function openNew(){
   const s = $('#newco');
   s.innerHTML = `<option value="">No company</option>` + ownCos().map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   s.value = coById(libCo) && !coById(libCo).sh ? libCo : '';
-  $('#newme').innerHTML = `<summary>Preview with your details</summary><div class="mefields">${ME_FIELDS.map(([k, l]) => `<label><span>${l}</span><input type="text" data-me="${k}" value="${esc(myDetails()[k] || '')}"></label>`).join('')}</div><p class="note">Saved only in this browser. Every template fills in with these, and so does the signature you start.</p>`;
+  $('#newme').innerHTML = meFormHTML();
   $('#dlg-new').showModal(); drawNew();
 }
-// your details are saved as you type; the previews redraw a moment after you stop
-let meT;
-$('#newme').oninput = e => {
-  const k = e.target.dataset.me; if (!k) return;
-  const me = myDetails(); me[k] = e.target.value; store.set(ME_KEY, me);
-  clearTimeout(meT); meT = setTimeout(drawNew, 250);
-};
+$('#newme').oninput = e => meInput(e, drawNew);
+$('#newme').onclick = e => meClick(e, drawNew);
 function drawNew(){
   const co = coById($('#newco').value);
   $('#newcats').innerHTML = PRESET_CATS.map(c => `<button type="button" data-cat="${c}" aria-pressed="${c === tplCat}">${c}</button>`).join('');
@@ -3235,7 +3344,9 @@ $('#homemain').addEventListener('change', async e => {
   const st = clone(t.state); st.companyId = s.value; const c = coById(s.value);
   try { await libSave(t.id, t.name, st); toast(`Moved "${t.name}" ${c ? 'to ' + c.name : 'out of its company'}.`, c ? { label:'Apply its brand', fn:async () => { const st2 = applyBrandIn(clone(st), c); await libSave(t.id, t.name, st2); toast(`Applied ${c.name}'s brand to "${t.name}".`); } } : null); } catch (er){ toast(er.message); }
 });
+$('#homemain').addEventListener('input', e => { if (e.target.closest('#homeme')) meInput(e, drawHomeGrid); });
 $('#homemain').addEventListener('click', async e => {
+  if (e.target.closest('#homeme') && meClick(e, drawHomeGrid)) return;
   const cb = e.target.closest('[data-cat]'); if (cb){ tplCat = cb.dataset.cat; renderHome(); return; }
   const pc = e.target.closest('[data-preset]'); if (pc){ createFrom(presets().find(p => p.key === pc.dataset.preset), coById(libCo) ? libCo : ''); return; }
   const a = e.target.closest('[data-a]'); if (!a) return;
@@ -3369,7 +3480,7 @@ function initLib(){
 /* ---------- accounts (optional): sign in with a one-time email code or link ---------- */
 let offerMove = 0; // browser signatures waiting to be moved into a just-signed-in account
 function initAuth(){
-  if (!window.supabase){ $('#acctbtn').hidden = true; return; } // library didn't load: guest mode only
+  if (!window.supabase){ $('#acctbtn').hidden = true; const f = $('#footacct'); if (f) f.closest('li').hidden = true; return; } // library didn't load: guest mode only
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{ flowType:'pkce', detectSessionInUrl:true, persistSession:true, autoRefreshToken:true } });
   sb.auth.onAuthStateChange((ev, session) => { setTimeout(() => setUser(session ? session.user : null), 0); });
   // only offer Google once it's switched on in the project (otherwise Supabase shows a raw error page)
@@ -3405,11 +3516,14 @@ async function moveLocalIntoAccount(){
     toast(`Moved ${sigs.length} signature${sigs.length === 1 ? '' : 's'} into your account.`);
   } catch (e){ toast('Could not move them: ' + e.message + '.'); }
 }
+const GOOGLE_G = '<svg class="gicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4 5.6-4z"/></svg>';
 function renderAccount(){
-  const b = $('#acctbtn'); if (!b) return;
-  b.textContent = user ? (user.email || 'Account') : 'Sign in';
-  b.title = user ? 'Your account' : 'Sign in to keep your signatures on every device';
-  b.classList.toggle('primary', false);
+  const b = $('#acctbtn'), f = $('#footacct'); if (!b) return;
+  const nm = user ? ((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email || '') : '';
+  b.classList.toggle('in', !!user);
+  b.innerHTML = user ? `<span class="avatar" aria-hidden="true">${esc((nm.trim()[0] || '?').toUpperCase())}</span><span class="acctlabel">Your account</span>` : `${GOOGLE_G}<span>Sign in</span>`;
+  b.title = user ? 'Signed in as ' + (user.email || 'you') : 'Sign in to keep your signatures on every device';
+  if (f){ f.closest('li').hidden = b.hidden; f.textContent = user ? 'Your account' : 'Sign in'; }
 }
 // Email sign-in stays off until a mail sender (SMTP, e.g. Resend) is set up in Supabase;
 // Supabase's built-in sender only reaches the project's own team. Flip to true then.
@@ -3621,7 +3735,16 @@ if (PTOKEN) initPerson(PTOKEN);
 else { showView('home'); initLib(); }
 $('#exportlib').onclick = exportLibrary;
 $('#importlib').onchange = e => { const f = e.target.files[0]; if (f) importLibrary(f); e.target.value = ''; };
-$('#aboutbtn').onclick = () => $('#dlg-about').showModal();
+// footer: About, Privacy (scrolls to that part of About) and Sign in
+function openAbout(section){
+  $('#dlg-about').showModal();
+  const t = section === 'privacy' ? $('#about-privacy') : null;
+  if (t){ t.scrollIntoView({ block:'start' }); t.focus({ preventScroll:true }); }
+}
+document.addEventListener('click', e => {
+  const ab = e.target.closest('[data-about]'); if (ab){ openAbout(ab.dataset.about); return; }
+  if (e.target.closest('[data-acct]')) openAccount();
+});
 // "How do I get a picture link?" anywhere opens the same short guide
 document.addEventListener('click', e => { const b = e.target.closest('[data-linkhelp]'); if (!b) return; e.preventDefault(); e.stopPropagation(); $('#dlg-links').showModal(); }, true);
 $('#linksclose').onclick = () => $('#dlg-links').close();
