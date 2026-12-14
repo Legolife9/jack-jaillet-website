@@ -275,7 +275,9 @@
 
   /* The best times: runs of back-to-back slots where exactly the same people are free, ranked by
      (1) fewest required people missing, (2) most people free, counting "if needed" as half,
-     (3) longest, (4) earliest. Returns up to `limit` of them. */
+     then listed longest first and earliest first. Times equal on (1) and (2) tie: they share a
+     `rank` (1, 1, 3…) and are marked `tied`. Returns up to `limit` of them, or more when several
+     tie for first (up to twice the limit), so a tie for the top is never cut off. */
   function bestTimes(ev, responses, limit) {
     if (!responses.length) return [];
     const keys = slotKeys(ev);
@@ -300,7 +302,15 @@
       })
       .filter(b => b.score > 0)
       .sort((a, b) => a.missingReq - b.missingReq || b.score - a.score || (b.end - b.start) - (a.end - a.start) || a.start - b.start);
-    return ranked.slice(0, limit || 3);
+    const per = new Map();
+    ranked.forEach((b, i) => {
+      const p = ranked[i - 1];
+      b.rank = p && p.missingReq === b.missingReq && p.score === b.score ? p.rank : i + 1;
+      per.set(b.rank, (per.get(b.rank) || 0) + 1);
+    });
+    for (const b of ranked) b.tied = per.get(b.rank) > 1;
+    const lim = limit || 3;
+    return ranked.slice(0, Math.max(lim, Math.min(per.get(1) || 0, lim * 2)));
   }
 
   return {

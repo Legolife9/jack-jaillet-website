@@ -32,8 +32,7 @@
     <a class="appname" href="./" id="homelink"><img class="applogo" src="assets/logo.svg" alt="" width="28" height="28">WhenUFree</a>
   </div>
   <span class="spacer"></span>
-  <button id="aboutbtn" class="btn ghost sm" type="button">About &amp; privacy</button>
-  <button id="acctbtn" class="btn sm" type="button" hidden>Sign in</button>
+  <button id="acctbtn" class="btn sm acctbtn" type="button" hidden>Sign in</button>
   <button type="button" class="themebtn" id="themebtn" role="switch" aria-checked="true" aria-label="Dark mode" title="Light or dark"><svg class="icon-sun" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="icon-moon" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="knob" aria-hidden="true"></span></button>
 </header>
 
@@ -45,20 +44,24 @@
   <!-- home: make a poll, and the polls this browser (or your account) knows about -->
   <div id="view-home" class="wrap home" hidden>
     <section class="hero" aria-labelledby="home-title">
-      <img class="herologo" src="assets/logo.svg" alt="" width="72" height="72">
-      <h1 id="home-title">When<em>U</em>Free</h1>
-      <p class="lede">Find the time that works for everyone. Make a poll, send the link, and watch the overlap fill in. No sign-up needed.</p>
+      <img class="herologo" src="assets/logo.svg" alt="" width="56" height="56">
+      <div class="herotext">
+        <h1 id="home-title">When<em>U</em>Free</h1>
+        <p class="lede">Find the time that works for everyone. Make a poll, send the link, and watch the overlap fill in. No sign-up needed.</p>
+      </div>
     </section>
     <div class="homegrid">
       <section class="card createcard" aria-labelledby="create-title">
         <h2 id="create-title">Make a poll</h2>
         <div id="createbox"></div>
+        <p class="note createacct" id="createacct"></p>
       </section>
       <div class="homeside">
-        <section class="card" id="mypolls-card" aria-labelledby="mypolls-title" hidden>
-          <h2 id="mypolls-title">Your polls</h2>
+        <section class="card mypolls" id="mypolls-card" aria-labelledby="mypolls-title">
+          <div class="cardhead"><h2 id="mypolls-title">Your polls</h2><span class="note" id="mypolls-who"></span></div>
           <div id="claimbanner"></div>
           <ul class="polllist" id="mypolls"></ul>
+          <div id="mypolls-empty"></div>
         </section>
         <section class="card how" aria-labelledby="how-title">
           <h2 id="how-title">How it works</h2>
@@ -93,22 +96,47 @@
   </div>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">
+<footer class="site-footer appfoot">
+  <div class="wrap af-top">
+    <div class="af-brand">
+      <a class="af-app" href="./"><img src="assets/logo.svg" alt="" width="36" height="36" loading="lazy" decoding="async"><span>WhenUFree</span></a>
+      <p>Free group scheduling polls. No sign-up needed, no ads, and your calendar never leaves your device.</p>
+    </div>
+    <nav class="af-cols" aria-label="Footer">
+      <div class="af-col"><h2>WhenUFree</h2>
+        <ul>
+          <li><button type="button" data-about>About WhenUFree</button></li>
+          <li><button type="button" data-about="privacy">Privacy &amp; your data</button></li>
+          <li><button type="button" data-acct id="footacct">Sign in</button></li>
+        </ul>
+      </div>
+      <div class="af-col"><h2>Free tools</h2>
+        <ul>
+          <li><a href="/signatures/">Signature Studio</a></li>
+          <li><a href="/when/">WhenUFree</a></li>
+        </ul>
+      </div>
+      <div class="af-col"><h2>Jack Jaillet</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/services">Services</a></li>
+          <li><a href="mailto:contact@jackjaillet.com">contact@jackjaillet.com</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="wrap af-bottom">
     <a class="brand" href="/" aria-label="Jack Jaillet, back to home">
       <img class="brand-img" src="/assets/favicon.png" alt="" width="32" height="32" loading="lazy" decoding="async">
     </a>
-    <nav aria-label="Footer">
+    <small>&copy; <span id="year">2026</span> Jack Jaillet</small>
     <ul class="footer-links">
-      <li><a href="mailto:contact@jackjaillet.com">contact@jackjaillet.com</a></li>
-      <li><a href="https://www.linkedin.com/in/jackjaillet/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in new tab)</span></a></li>
-      <li><a href="/privacy">Privacy</a></li>
+      <li><a href="/privacy">Privacy policy</a></li>
       <li><a href="/terms">Terms</a></li>
       <li><a href="/accessibility">Accessibility</a></li>
+      <li><a href="https://www.linkedin.com/in/jackjaillet/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in new tab)</span></a></li>
       <li hidden data-cookie-settings><button type="button">Cookie settings</button></li>
     </ul>
-    </nav>
-    <small>&copy; <span id="year">2026</span> Jack Jaillet</small>
   </div>
 </footer>
 
